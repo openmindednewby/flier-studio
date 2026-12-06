@@ -1,5 +1,6 @@
 import { LAYOUT_CATALOGUE, PaletteId, type FlierDoc, type LayoutId } from '@dloizides/poster-render';
 import { FM } from '../i18n/fm';
+import { DEFAULT_SHADOW } from '../form/textShadow';
 import { kizombaPreset } from '../presets/kizomba';
 import { toThemed, type ThemedFlier } from '../theme/flierTheme';
 
@@ -11,11 +12,11 @@ export interface BuiltInTemplate {
 
 export const DANCE_VIDEO_URL = '/video/kizomba-mix.mp4';
 
-/** The first Kizomba flier on Saturday 13 December, light text over a faded video of the class dancing. */
+/** The first Kizomba flier on Saturday 13 December, light text with a dark shadow over a faded video of the class dancing. */
 export function videoFlier(): ThemedFlier {
   const [doc] = kizombaPreset();
   delete doc.picture;
-  const flier = toThemed({ ...doc, palette: PaletteId.Night, blocks: { ...doc.blocks, script: FM('templates.videoDate') } });
+  const flier = toThemed({ ...doc, palette: PaletteId.Night, textShadow: DEFAULT_SHADOW, blocks: { ...doc.blocks, script: FM('templates.videoDate') } });
   return { ...flier, video: DANCE_VIDEO_URL };
 }
 

@@ -35,9 +35,9 @@ describe('applyText', () => {
 });
 
 describe('schemaOptions', () => {
-  it('with the format picker, lists the five formats from the schema', () => {
+  it('with the format picker, lists the eight formats from the schema', () => {
     const formats = schemaOptions(DocPicker.Format);
 
-    expect(formats).toEqual(['story', 'post', 'square', 'phone', 'desktop']);
+    expect(formats).toEqual(['story', 'post', 'square', 'phone', 'desktop', 'fb-cover', 'fb-event', 'profile']);
   });
 });

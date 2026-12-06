@@ -17,7 +17,7 @@ describe('layoutsFor', () => {
   });
 
   it('across every format, makes every catalogue layout selectable', () => {
-    const formats = [FormatId.Story, FormatId.Post, FormatId.Square, FormatId.Phone, FormatId.Desktop];
+    const formats = [FormatId.Story, FormatId.Post, FormatId.Square, FormatId.Phone, FormatId.Desktop, FormatId.FbCover, FormatId.FbEvent, FormatId.Profile];
 
     const offered = new Set(formats.flatMap((f) => layoutsFor(f).map((e) => e.id)));
 

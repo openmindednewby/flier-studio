@@ -17,7 +17,7 @@ function canvasData(page: Page, flier: string): Promise<string> {
   return page.getByTestId(`preview-${flier}`).locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL());
 }
 
-test('the layout picker is a full-width row and every layout label fits the select', async ({ page }) => {
+test('the layout row with its label is full width and every layout label fits the select', async ({ page }) => {
   await open(page);
   const misfits: string[] = [];
 
@@ -31,7 +31,7 @@ test('the layout picker is a full-width row and every layout label fits the sele
       const card = node.closest('section') as HTMLElement;
       const cardStyle = getComputedStyle(card);
       const cardRoom = card.clientWidth - parseFloat(cardStyle.paddingLeft) - parseFloat(cardStyle.paddingRight);
-      return { over: [...node.options].filter((o) => ctx.measureText(o.text).width > room).map((o) => o.text), share: node.getBoundingClientRect().width / cardRoom };
+      return { over: [...node.options].filter((o) => ctx.measureText(o.text).width > room).map((o) => o.text), share: (node.closest('label') ?? node).getBoundingClientRect().width / cardRoom };
     }, SELECT_ARROW_PX);
     misfits.push(...fit.over);
     expect(fit.share).toBeGreaterThan(FULL_ROW_SHARE);

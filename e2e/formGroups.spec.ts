@@ -1,7 +1,10 @@
 import { expectFieldsAligned } from '@dloizides/e2e-helpers';
 import { expect, test, type Page } from '@playwright/test';
+import { seedPreset } from './seedPreset';
 
 const ROW_CONTROLS = 'select, input:not([type=file]), textarea, button:not(.label-head > button), label.file';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 async function open(page: Page): Promise<void> {
   await page.goto('/');

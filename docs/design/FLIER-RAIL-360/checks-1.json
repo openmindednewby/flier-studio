@@ -1,0 +1,565 @@
+{
+ "task": "FLIER-SIZE-1",
+ "countMethod": "visible-in-frame",
+ "rowsMethod": "auto",
+ "pairMethod": "same-steps",
+ "itemsRule": "items.after = items visible in every after shot of the option; the rest are reached in the extra shot (A-more.png: More menu, B-end.png: strip scrolled)",
+ "inventoryItems": [
+  "nav-all",
+  "nav-form",
+  "nav-drafts",
+  "nav-templates",
+  "nav-ai",
+  "nav-previews",
+  "nav-configs",
+  "rail-toggle"
+ ],
+ "minContrast": 11.73,
+ "checks": {
+  "contrast": "pass",
+  "cvd": "n/a -- the rail has no colour-coded meaning; the current item is a bar shape plus weight",
+  "textFit": "pass",
+  "tapSize": "pass",
+  "formAlignment": "n/a -- the rail has no form rows",
+  "smallSize": "n/a -- no logo; rail icons stay at 20 px"
+ },
+ "options": {
+  "rail-mobile-A": {
+   "inventory": "8/8",
+   "items": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "rail-more"
+    ]
+   },
+   "railHeight360": 61,
+   "railHeight320": 61,
+   "minTap360": 52,
+   "minTap320": 52
+  },
+  "rail-mobile-B": {
+   "inventory": "8/8",
+   "items": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-templates",
+     "rail-toggle"
+    ]
+   },
+   "railHeight360": 61.5,
+   "railHeight320": 61.5,
+   "minTap360": 44,
+   "minTap320": 44
+  },
+  "rail-mobile-C": {
+   "inventory": "8/8",
+   "items": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   },
+   "railHeight360": 53,
+   "railHeight320": 53,
+   "minTap360": 44,
+   "minTap320": 38.3
+  },
+  "rail-mobile-D": {
+   "inventory": "8/8",
+   "items": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   },
+   "railHeight360": 115,
+   "railHeight320": 115.5,
+   "minTap360": 52,
+   "minTap320": 52
+  }
+ },
+ "frames": [
+  {
+   "option": "rail-mobile-A",
+   "shot": "load",
+   "side": "before",
+   "file": "before.png",
+   "build": "2fee748 sidebar.css as committed",
+   "pair": {
+    "route": "/",
+    "state": "fresh load, rail at top",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "rail-more"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-A",
+   "shot": "load",
+   "side": "after",
+   "file": "A.png",
+   "build": "2fee748 + capture.cjs variant A (injected, src unchanged)",
+   "pair": {
+    "route": "/",
+    "state": "fresh load, rail at top",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "rail-more"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-A",
+   "shot": "tap-more",
+   "side": "before",
+   "file": "before-tap-more.png",
+   "build": "2fee748 sidebar.css as committed",
+   "pair": {
+    "route": "/",
+    "state": "fresh load; tap rail-more if present",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "rail-more",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-A",
+   "shot": "tap-more",
+   "side": "after",
+   "file": "A-more.png",
+   "build": "2fee748 + capture.cjs variant A (injected, src unchanged)",
+   "pair": {
+    "route": "/",
+    "state": "fresh load; tap rail-more if present",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "rail-more",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-B",
+   "shot": "load",
+   "side": "before",
+   "file": "before.png",
+   "build": "2fee748 sidebar.css as committed",
+   "pair": {
+    "route": "/",
+    "state": "fresh load, rail at top",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-B",
+   "shot": "load",
+   "side": "after",
+   "file": "B.png",
+   "build": "2fee748 + capture.cjs variant B (injected, src unchanged)",
+   "pair": {
+    "route": "/",
+    "state": "fresh load, rail at top",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-B",
+   "shot": "scroll-end",
+   "side": "before",
+   "file": "before-scroll-end.png",
+   "build": "2fee748 sidebar.css as committed",
+   "pair": {
+    "route": "/",
+    "state": "fresh load; scroll the rail strip to its end",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-B",
+   "shot": "scroll-end",
+   "side": "after",
+   "file": "B-end.png",
+   "build": "2fee748 + capture.cjs variant B (injected, src unchanged)",
+   "pair": {
+    "route": "/",
+    "state": "fresh load; scroll the rail strip to its end",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-C",
+   "shot": "load",
+   "side": "before",
+   "file": "before.png",
+   "build": "2fee748 sidebar.css as committed",
+   "pair": {
+    "route": "/",
+    "state": "fresh load, rail at top",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-C",
+   "shot": "load",
+   "side": "after",
+   "file": "C.png",
+   "build": "2fee748 + capture.cjs variant C (injected, src unchanged)",
+   "pair": {
+    "route": "/",
+    "state": "fresh load, rail at top",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-D",
+   "shot": "load",
+   "side": "before",
+   "file": "before.png",
+   "build": "2fee748 sidebar.css as committed",
+   "pair": {
+    "route": "/",
+    "state": "fresh load, rail at top",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   }
+  },
+  {
+   "option": "rail-mobile-D",
+   "shot": "load",
+   "side": "after",
+   "file": "D.png",
+   "build": "2fee748 + capture.cjs variant D (injected, src unchanged)",
+   "pair": {
+    "route": "/",
+    "state": "fresh load, rail at top",
+    "fixture": "new browser context, empty storage, app default flier",
+    "viewport": "Playwright Galaxy S5 360x640 dpr3",
+    "scrollAnchor": "[data-testid=section-nav] top at 0",
+    "crop": "full viewport 360x640"
+   },
+   "visibleItems": {
+    "before": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ],
+    "after": [
+     "nav-all",
+     "nav-form",
+     "nav-drafts",
+     "nav-templates",
+     "nav-ai",
+     "nav-previews",
+     "nav-configs",
+     "rail-toggle"
+    ]
+   }
+  }
+ ]
+}

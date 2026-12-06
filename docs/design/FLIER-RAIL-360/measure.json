@@ -1,0 +1,996 @@
+[
+ {
+  "file": "before.png",
+  "variant": "before",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 116
+  },
+  "railHeight": 115.5,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 49.3,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 49.3,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 49.3,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 49.3,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 49.3,
+    "h": 52,
+    "label": "Generate",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 49.3,
+    "h": 52,
+    "label": "Fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 49.3,
+    "h": 52.5,
+    "label": "Saved configs",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "before-320.png",
+  "variant": "before",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 116
+  },
+  "railHeight": 115.5,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 42.7,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 42.7,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 42.7,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 42.7,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": false,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 42.7,
+    "h": 52,
+    "label": "Generate",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 42.7,
+    "h": 52,
+    "label": "Fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 42.7,
+    "h": 52.5,
+    "label": "Saved configs",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "A.png",
+  "variant": "A",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 61
+  },
+  "railHeight": 61,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 68.8,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 68.8,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 68.8,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 68.8,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-more",
+    "w": 68.8,
+    "h": 52,
+    "label": "More",
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "A-320.png",
+  "variant": "A",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 61
+  },
+  "railHeight": 61,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 60.8,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 60.8,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 60.8,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 60.8,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-more",
+    "w": 60.8,
+    "h": 52,
+    "label": "More",
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "B.png",
+  "variant": "B",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 62
+  },
+  "railHeight": 61.5,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 60,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 60,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 60,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 60,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "B-320.png",
+  "variant": "B",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 62
+  },
+  "railHeight": 61.5,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 60,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 60,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 60,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 60,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "C.png",
+  "variant": "C",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 53
+  },
+  "railHeight": 53,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "C-320.png",
+  "variant": "C",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 53
+  },
+  "railHeight": 53,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 38.3,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 38.3,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 38.3,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 38.3,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 38.3,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 38.3,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 38.3,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "D.png",
+  "variant": "D",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 115
+  },
+  "railHeight": 115,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 86.5,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 86.5,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 86.5,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 86.5,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 86.5,
+    "h": 52,
+    "label": "Generate",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 86.5,
+    "h": 52,
+    "label": "Fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 86.5,
+    "h": 52,
+    "label": "Saved configs",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 86.5,
+    "h": 52,
+    "label": "Collapse to icons",
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "D-320.png",
+  "variant": "D",
+  "steps": "load",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 116
+  },
+  "railHeight": 115.5,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 76.5,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 76.5,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 76.5,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 76.5,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 76.5,
+    "h": 52,
+    "label": "Generate",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 76.5,
+    "h": 52,
+    "label": "Fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 76.5,
+    "h": 52,
+    "label": "Saved configs",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 76.5,
+    "h": 52.5,
+    "label": "Collapse to icons",
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "A-more.png",
+  "variant": "A",
+  "steps": "tap-more",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 61
+  },
+  "railHeight": 61,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 68.8,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 68.8,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 68.8,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 68.8,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-more",
+    "w": 68.8,
+    "h": 52,
+    "label": "More",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "sheet-ai",
+    "w": 198,
+    "h": 44,
+    "label": "Generate",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "sheet-previews",
+    "w": 198,
+    "h": 44,
+    "label": "Fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "sheet-configs",
+    "w": 198,
+    "h": 44,
+    "label": "Saved configs",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "sheet-rail-toggle",
+    "w": 198,
+    "h": 44,
+    "label": "Collapse to icons",
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "before-tap-more.png",
+  "variant": "before",
+  "steps": "tap-more",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 116
+  },
+  "railHeight": 115.5,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 49.3,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 49.3,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 49.3,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 49.3,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 49.3,
+    "h": 52,
+    "label": "Generate",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 49.3,
+    "h": 52,
+    "label": "Fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 49.3,
+    "h": 52.5,
+    "label": "Saved configs",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "B-end.png",
+  "variant": "B",
+  "steps": "scroll-end",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 62
+  },
+  "railHeight": 61.5,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-templates",
+    "w": 60,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 60,
+    "h": 52,
+    "label": "Generate",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 60,
+    "h": 52,
+    "label": "Fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 60,
+    "h": 52.5,
+    "label": "Saved configs",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ },
+ {
+  "file": "before-scroll-end.png",
+  "variant": "before",
+  "steps": "scroll-end",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 116
+  },
+  "railHeight": 115.5,
+  "pageOverflowX": false,
+  "items": [
+   {
+    "id": "nav-all",
+    "w": 49.3,
+    "h": 52,
+    "label": "All fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-form",
+    "w": 49.3,
+    "h": 52,
+    "label": "Flier",
+    "labelFits": true,
+    "contrast": 11.73
+   },
+   {
+    "id": "nav-drafts",
+    "w": 49.3,
+    "h": 52,
+    "label": "Drafts",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-templates",
+    "w": 49.3,
+    "h": 52,
+    "label": "Templates",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-ai",
+    "w": 49.3,
+    "h": 52,
+    "label": "Generate",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-previews",
+    "w": 49.3,
+    "h": 52,
+    "label": "Fliers",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "nav-configs",
+    "w": 49.3,
+    "h": 52.5,
+    "label": "Saved configs",
+    "labelFits": true,
+    "contrast": 13.74
+   },
+   {
+    "id": "rail-toggle",
+    "w": 44,
+    "h": 44,
+    "label": null,
+    "labelFits": true,
+    "contrast": 13.74
+   }
+  ]
+ }
+]

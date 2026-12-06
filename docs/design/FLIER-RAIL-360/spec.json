@@ -1,0 +1,99 @@
+{
+ "docKey": "flier-rail-360",
+ "title": "Flier rail at 360",
+ "brand": "Flier Studio: the section rail on a phone",
+ "result": "checks-1.json",
+ "intro": "At 360 px the 7-item rail wraps to two rows, 115.5 px tall; the test wants one row, 64 px or less. Each picture is the live app with one change; before is today.",
+ "beforeAfter": "per option: before.png (today) beside the variant, same steps",
+ "steps": [
+  {
+   "screen": "rail",
+   "viewport": "mobile",
+   "target": "[data-testid=\"section-nav\"]",
+   "title": "Section rail on a phone (360 x 640)",
+   "question": "Which rail do you want on a phone?",
+   "options": [
+    {
+     "name": "4 + More (recommended)",
+     "why": "All fliers, Flier, Drafts, Templates stay where they are; Generate, Fliers, Saved configs and Collapse move into the More menu, shown open here. 61 px, every tap target 52 px.",
+     "image": "A-more.png",
+     "beforeImage": "before-tap-more.png",
+     "targetBox": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 61
+     },
+     "beforeTargetBox": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 116
+     },
+     "inventory": "8/8",
+     "aligned": "pass"
+    },
+    {
+     "name": "Scrolling strip",
+     "why": "All 7 sit in one strip that scrolls sideways, fading at the edge; about 4 show at once (B-end.png shows the end). 61.5 px.",
+     "image": "B.png",
+     "beforeImage": "before.png",
+     "targetBox": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 62
+     },
+     "beforeTargetBox": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 116
+     },
+     "inventory": "8/8",
+     "aligned": "pass"
+    },
+    {
+     "name": "Icons only",
+     "why": "All 7 plus Collapse as icons, no captions. 53 px, tap targets exactly 44 px; at 320 px they shrink to 38.3 px.",
+     "image": "C.png",
+     "beforeImage": "before.png",
+     "targetBox": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 53
+     },
+     "beforeTargetBox": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 116
+     },
+     "inventory": "8/8",
+     "aligned": "pass"
+    },
+    {
+     "name": "Two rows, tidied",
+     "why": "Keeps two rows (115 px) as 4 + 4 with Collapse captioned; needs the e2e bound raised from 64 px.",
+     "image": "D.png",
+     "beforeImage": "before.png",
+     "targetBox": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 115
+     },
+     "beforeTargetBox": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 116
+     },
+     "inventory": "8/8",
+     "aligned": "pass"
+    }
+   ]
+  }
+ ]
+}

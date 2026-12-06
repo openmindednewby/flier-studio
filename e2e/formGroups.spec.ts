@@ -24,11 +24,11 @@ test('the form groups its controls under Layout, Pictures and Text', async ({ pa
 test('the picture size slider shows its value and follows it', async ({ page }) => {
   await open(page);
   const value = page.getByTestId('pick-scale-value');
-  await expect(value).toHaveText('100%');
+  await expect(value).toHaveValue('100');
 
   await page.getByTestId('pick-scale').fill('0.5');
 
-  await expect(value).toHaveText('50%');
+  await expect(value).toHaveValue('50');
 });
 
 test('the picture alignment says it places the picture within its area, not the layout', async ({ page }) => {

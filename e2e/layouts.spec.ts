@@ -2,6 +2,9 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { FORMAT_SIZES, FormatId, LAYOUT_CATALOGUE, LayoutId } from '@dloizides/poster-render';
 import { expect, test } from '@playwright/test';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const OUT = join(process.cwd(), 'docs', 'design', 'FLIER-1-build');
 const LIST_FLIER = '4';

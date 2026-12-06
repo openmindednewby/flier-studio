@@ -1,5 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const HIT = 44;
 const ACCENT_PX = 3;

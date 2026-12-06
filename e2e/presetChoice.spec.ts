@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
 
 const HIT = 44;
 const TOLERANCE_PX = 1;
@@ -48,6 +49,7 @@ const replaceContrast = (page: Page): Promise<number> =>
   });
 
 async function openPreset(page: Page): Promise<void> {
+  await seedPreset(page);
   await page.goto('/');
   await page.locator('canvas').first().waitFor();
   await expect(page.getByTestId('preview-grid')).toHaveAttribute('data-render', 'done');
@@ -70,6 +72,13 @@ const overflowing = (page: Page): Promise<string[]> =>
     if (box.right > window.innerWidth + tolerance || box.bottom > window.innerHeight + tolerance) found.push('dialog leaves the viewport');
     return found;
   }, TOLERANCE_PX);
+
+test('a fresh visit with nothing saved starts with the one dance-video flier', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByTestId('flier-form')).toContainText('Editing flier 1 of 1');
+  await expect(page.getByTestId('field-script')).toHaveValue('Saturday 13 December');
+});
 
 test.describe('AC-35 the Kizomba preset asks first when fliers exist', () => {
   test('with fliers on screen, the preset asks Replace / Add / Cancel, focuses Add, every button is 44 px and all text fits', async ({ page }) => {

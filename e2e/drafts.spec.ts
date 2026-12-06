@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const SAVE_MS = 1000;
 const KEEP = 50;

@@ -1,6 +1,6 @@
 import { LineTieKind, type FlierDoc } from '@dloizides/poster-render';
 import { describe, expect, it } from 'vitest';
-import { FIELD_LINES, TITLE_PAIR, percent, resetLines, restyle, setTie, stepSize, stepWidth, styleOf, tieOf } from './lineEdit';
+import { FIELD_LINES, TITLE_PAIR, percent, resetLines, restyle, setSize, setTie, stepSize, stepWidth, styleOf, tieOf } from './lineEdit';
 
 const doc = (extra: Partial<FlierDoc> = {}): FlierDoc => ({ blocks: { title: 'KIZOMBA' }, ...extra }) as FlierDoc;
 
@@ -63,6 +63,48 @@ describe('stepSize', () => {
     const next = stepSize(base, ['title'], 10);
 
     expect(styleOf(next, 'title').sizeScale).toBe(3.5);
+  });
+});
+
+describe('setSize', () => {
+  it('with a typed 137%, sets that exact size', () => {
+    const base = doc();
+
+    const next = setSize(base, ['title'], 1.37);
+
+    expect(styleOf(next, 'title').sizeScale).toBe(1.37);
+  });
+
+  it('with a fraction of a percent, rounds to the whole percent', () => {
+    const base = doc();
+
+    const next = setSize(base, ['title'], 1.234);
+
+    expect(styleOf(next, 'title').sizeScale).toBe(1.23);
+  });
+
+  it('with 100%, drops the override', () => {
+    const base = doc({ lineStyles: { title: { sizeScale: 1.4 } } });
+
+    const next = setSize(base, ['title'], 1);
+
+    expect(next.lineStyles).toBeUndefined();
+  });
+
+  it('with zero, stops at the smallest size, 1%', () => {
+    const base = doc();
+
+    const next = setSize(base, ['title'], 0);
+
+    expect(styleOf(next, 'title').sizeScale).toBe(0.01);
+  });
+
+  it('with the title pair tied by size, keeps the tie', () => {
+    const base = setTie(doc(), TITLE_PAIR, LineTieKind.Size);
+
+    const next = setSize(base, ['title'], 1.2);
+
+    expect(tieOf(next, TITLE_PAIR)).toBe(LineTieKind.Size);
   });
 });
 

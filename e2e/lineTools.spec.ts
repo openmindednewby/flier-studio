@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const TOP = 'KIZOMBA NIGHTS';
 const BOTTOM = 'CLASS';
@@ -65,8 +68,22 @@ test.describe('line sizes and per-field style (AC-38, AC-39, AC-40)', () => {
     await rendered(page);
     await page.getByTestId('line-larger-title').click();
 
-    await expect(page.getByTestId('line-size-title')).toHaveText('105%');
+    await expect(page.getByTestId('line-size-title')).toHaveValue('101');
     expect(Math.abs((await drawn(page, TOP)).px - (await drawn(page, BOTTOM)).px)).toBeLessThanOrEqual(HALF_PX);
+  });
+
+  test('a size typed in the percent box applies on Enter and the slider follows it', async ({ page }) => {
+    const box = page.getByTestId('line-size-title');
+    await box.fill('60');
+    await box.press('Enter');
+    await rendered(page);
+    const before = (await drawn(page, TOP)).px;
+    await page.getByTestId('line-size-title').fill('40');
+    await page.getByTestId('line-size-title').press('Enter');
+    await rendered(page);
+
+    await expect(page.getByTestId('line-size-slider-title')).toHaveValue('0.4');
+    expect((await drawn(page, TOP)).px).toBeLessThan(before);
   });
 
   test('AC-40 Style opens on Font, the font draws on the flier, a theme switch keeps it, and Reset brings the theme back', async ({ page }) => {

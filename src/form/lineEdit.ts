@@ -63,6 +63,14 @@ export function stepSize(doc: FlierDoc, keys: readonly LineKey[], steps: number)
   return restyle(doc, keys, { sizeScale: next === 1 ? undefined : next });
 }
 
+const MIN_SIZE = 0.01;
+
+/** Sets the size of the lines to `scale`, rounded to a whole percent and never below 1%; 100% drops the override. */
+export function setSize(doc: FlierDoc, keys: readonly LineKey[], scale: number): FlierDoc {
+  const next = Math.max(MIN_SIZE, Math.round(scale * HUNDRED) / HUNDRED);
+  return restyle(doc, keys, { sizeScale: next === 1 ? undefined : next });
+}
+
 /** Moves the width the lines may fill `steps` steps of 5%, no ceiling, never below one step; 100% drops it. */
 export function stepWidth(doc: FlierDoc, keys: readonly LineKey[], steps: number): FlierDoc {
   const next = stepped(styleOf(doc, keys[0]).widthScale ?? 1, steps);

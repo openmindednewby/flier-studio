@@ -1,5 +1,8 @@
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const SELECT_ARROW_PX = 28;
 const FULL_ROW_SHARE = 0.9;

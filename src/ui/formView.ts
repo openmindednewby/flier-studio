@@ -3,7 +3,6 @@ import { withBullets } from '../form/bullets';
 import { applyText, blocksToText, type BlockText } from '../form/docEdit';
 import { layoutsFor, withFormat } from '../form/layoutOptions';
 import { FORM_GROUPS, LEAD_ROW, textFieldsInFlierOrder } from '../form/formGroups';
-import { scalePercent } from '../form/pictureScale';
 import { DocPicker, anchorOptions, schemaOptions } from '../form/schemaOptions';
 import { FM } from '../i18n/fm';
 import { foldToggle } from './collapsible';
@@ -11,6 +10,7 @@ import { addFormTools } from './formTools';
 import { freeLinesBox } from './freeLinesView';
 import { mountSectionIndex } from './sectionIndex';
 import { button, el, fileButton, labelled } from './dom';
+import { sizeControl } from './sizeControl';
 import { UploadKind } from './UploadKind';
 
 export interface FormActions {
@@ -25,7 +25,6 @@ const PICKERS: readonly DocPicker[] = [DocPicker.Format, DocPicker.Layout, DocPi
 const SINGLE: readonly (keyof BlockText)[] = ['title', 'titleBottom', 'script', 'includesHeading'];
 const MULTI: readonly (keyof BlockText)[] = ['venue', 'schedule', 'prices', 'includesItems', 'itemDates', 'itemPasses', 'itemTimes', 'footer'];
 const scaleSchema = flierDocSchema.properties?.picture?.properties?.scale;
-const SCALE_STEP = '0.05';
 
 function select(options: readonly string[], value: string, testId: string, label: (o: string) => string = (o) => o): HTMLSelectElement {
   const node = el('select', { 'data-testid': testId });
@@ -42,11 +41,18 @@ function textControls(text: BlockText): Record<keyof BlockText, HTMLInputElement
   return controls;
 }
 
-function labelledValue(labelKey: string, control: HTMLInputElement, value: HTMLOutputElement): HTMLLabelElement {
+function labelledValue(labelKey: string, box: HTMLElement): HTMLLabelElement {
   const nameId = `label-${labelKey.replace('.', '-')}`;
-  control.setAttribute('aria-description', FM('hint.field', FM(labelKey)));
-  control.setAttribute('aria-labelledby', nameId);
-  return el('label', {}, [el('span', { class: 'label-head' }, [el('span', { id: nameId, text: FM(labelKey) }), value]), control]);
+  const control = box.querySelector('input[type="range"]');
+  control?.setAttribute('aria-description', FM('hint.field', FM(labelKey)));
+  control?.setAttribute('aria-labelledby', nameId);
+  return el('label', {}, [el('span', { class: 'label-head' }, [el('span', { id: nameId, text: FM(labelKey) })]), box]);
+}
+
+function pictureSize(doc: FlierDoc, commit: () => void): HTMLElement {
+  const range = { min: scaleSchema?.minimum ?? 0, max: scaleSchema?.maximum ?? 1 };
+  const ids = { range: 'pick-scale', number: 'pick-scale-value' };
+  return sizeControl({ name: FM('form.scale'), scale: doc.picture?.scale ?? 1, slider: range, typed: range, ids, live: () => undefined, commit });
 }
 
 function groups(controls: Record<string, HTMLElement>): HTMLElement[] {
@@ -73,11 +79,9 @@ function cutoutButton(doc: FlierDoc, actions: FormActions): HTMLButtonElement {
 export function renderForm(container: HTMLElement, doc: FlierDoc, position: [number, number], actions: FormActions): void {
   const pickers = Object.fromEntries(PICKERS.map((p) => [p, picker(p, doc)])) as Record<DocPicker, HTMLSelectElement>;
   const anchor = select(anchorOptions(), doc.picture?.anchor ?? '', 'pick-anchor', (o) => FM(`form.anchors.${o}`));
-  const scale = el('input', { type: 'range', min: String(scaleSchema?.minimum ?? 0), max: String(scaleSchema?.maximum ?? 1), step: SCALE_STEP, 'data-testid': 'pick-scale' });
-  scale.value = String(doc.picture?.scale ?? 1);
-  const scaleValue = el('output', { 'data-testid': 'pick-scale-value', text: scalePercent(Number(scale.value)) });
-  scale.addEventListener('input', () => { scaleValue.textContent = scalePercent(Number(scale.value)); });
   const live = { doc };
+  const sizeBox = pictureSize(doc, () => { container.dispatchEvent(new Event('input')); });
+  const scale = sizeBox.querySelector<HTMLInputElement>('[data-testid="pick-scale"]') ?? el('input');
   const texts = textControls(blocksToText(doc));
   const bullets = el('input', { type: 'checkbox', 'data-testid': 'field-bullets', 'aria-description': FM('hint.field', FM('form.bullets')) });
   bullets.checked = doc.bullets !== false;
@@ -101,7 +105,7 @@ export function renderForm(container: HTMLElement, doc: FlierDoc, position: [num
     bullets: el('label', { class: 'check-row' }, [bullets, el('span', { text: FM('form.bullets') })]),
     lines: freeLinesBox(host),
     anchor: labelled('form.anchor', anchor),
-    scale: labelledValue('form.scale', scale, scaleValue),
+    scale: labelledValue('form.scale', sizeBox),
     picture: fileButton('form.picture', 'upload-picture', 'image/*', (f) => actions.upload(UploadKind.Picture, f)),
     cutout: cutoutButton(doc, actions),
     logo: fileButton('form.logo', 'upload-logo', 'image/*', (f) => actions.upload(UploadKind.Logo, f)),

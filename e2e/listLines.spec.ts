@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const LIST_FLIER = 4;
 const INTO_TEXT = 0.85;

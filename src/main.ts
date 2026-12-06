@@ -15,7 +15,7 @@ import { applyTheme, withDocs } from './form/themeScope';
 import { templatesSection } from './templates/templatesSection';
 import { FM } from './i18n/fm';
 import { plural } from './i18n/plural';
-import { kizombaPreset } from './presets/kizomba';
+import { presetSet, startFliers } from './presets/startSet';
 import { PresetChoice } from './presets/PresetChoice';
 import { asksFirst, firstShown, presetFliers, presetStatusKey, savesDraftFirst } from './presets/presetPick';
 import { importShared } from './share/importShared';
@@ -54,7 +54,7 @@ const DESKTOP_MIN = 1024;
 
 const working = new FlierStore();
 const roleStore = new RoleStyleStore();
-const state = { fliers: working.load() ?? kizombaPreset().map((d) => toThemed(d)), selected: 0, scope: EditScope.This, canvases: [] as HTMLCanvasElement[], roles: roleStore.load() };
+const state = { fliers: startFliers(working.load()), selected: 0, scope: EditScope.This, canvases: [] as HTMLCanvasElement[], roles: roleStore.load() };
 const docsOf = (): FlierDoc[] => state.fliers.map(toDoc);
 const assets = new AssetBook(new ImageStore());
 const configs = new ConfigStore();
@@ -228,7 +228,7 @@ async function choosePreset(choice: PresetChoice): Promise<void> {
   const key = presetStatusKey(choice, before);
   if (key === null) return;
   if (savesDraftFirst(choice, before) && !(await autosave.save(state.fliers, thumbOf(state.canvases[0])))) return;
-  const preset = kizombaPreset().map((d) => toThemed(d));
+  const preset = presetSet();
   state.fliers = presetFliers(state.fliers, preset, choice);
   select(firstShown(choice, before));
   status.textContent = FM(key, String(preset.length));
@@ -238,7 +238,7 @@ async function loadPreset(): Promise<void> {
   const choose = (choice: PresetChoice): void => void choosePreset(choice);
   if (!asksFirst(state.fliers.length)) { choose(PresetChoice.Replace); return; }
   const { openPresetDialog } = await import('./ui/presetDialog');
-  openPresetDialog([state.fliers.length, kizombaPreset().length], choose);
+  openPresetDialog([state.fliers.length, presetSet().length], choose);
 }
 
 function renderConfigs(): void {

@@ -32,11 +32,14 @@ dialog.confirm p { margin: 0 0 16px; }
 .line-note { margin: 0; font-size: 0.85rem; }
 .line-list { display: grid; border: 1px solid var(--border); border-radius: 8px; }
 .line-list > div + div { border-top: 1px solid var(--border); }
-.line-size { display: grid; grid-template-columns: minmax(0, 1fr) 44px 4.2em 44px; gap: 6px; align-items: center; min-height: 44px; padding: 6px 10px; }
+.line-size { display: grid; gap: 4px; min-height: 44px; padding: 6px 10px; }
 .line-size b { display: block; font-weight: 600; }
 .line-size small { color: var(--text-secondary); overflow-wrap: anywhere; }
-.line-size output { text-align: center; font-variant-numeric: tabular-nums; }
-.line-size button { width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
+.size-control { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.size-control input[type="range"] { flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; }
+.size-number { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.size-control input[type="number"] { width: 3.6em; min-width: 44px; padding-inline: 4px; min-height: 44px; text-align: end; font-variant-numeric: tabular-nums; }
+.size-control button { width: 44px; min-width: 44px; min-height: 44px; padding: 0; flex: none; }
 .line-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; padding: 6px 10px; background: var(--background); }
 .line-link button { width: 100%; min-height: 44px; }
 .line-link button[aria-pressed="true"], .style-seg button[aria-pressed="true"] { border: 2px solid var(--brand-fill); font-weight: 600; }

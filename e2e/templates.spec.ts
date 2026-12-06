@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const PRESET_FLIERS = 4;
 const BUILT_IN_TEMPLATES = PRESET_FLIERS + 1;

@@ -5,6 +5,8 @@ const HIT = 44;
 const PANELS: readonly (readonly [Panel, string])[] = [[Panel.All, 'all-fliers'], [Panel.Form, 'flier-form'], [Panel.Drafts, 'drafts-panel'], [Panel.Generate, 'generate'], [Panel.Configs, 'saved-configs']];
 const RIGHT_COLUMN = ['preview-grid'];
 const GROUPS = ['layout', 'pictures', 'text'];
+const RAIL_ROW = ['All fliers', 'Flier', 'Drafts', 'Templates'];
+const RAIL_MORE = ['Generate', 'Fliers', 'Saved configs'];
 
 async function open(page: Page): Promise<void> {
   await page.goto('/');
@@ -135,14 +137,17 @@ test.describe('AC-25 left column: contents card, All fliers, Flier, Drafts', () 
     expect(fliers.y - nav.y).toBeLessThan(viewport);
   });
 
-  test('every contents link is 44 px tall and jumps to its section', async ({ page }) => {
+  test('D-RAIL-1 every visible contents link is 44 px tall and jumps to its section: 4 links plus More at 360, all 7 at 1280', async ({ page }, info) => {
+    const narrow = info.project.name === 'mobile';
+    const expected = narrow ? RAIL_ROW : [...RAIL_ROW, ...RAIL_MORE];
     await open(page);
     const links = page.getByTestId('section-nav').getByRole('link');
-    await expect(links).toHaveText(['All fliers', 'Flier', 'Drafts', 'Generate', 'Fliers', 'Saved configs']);
 
     await page.getByTestId('nav-drafts').click();
 
-    for (const link of await links.all()) expect((await box(link)).height).toBeGreaterThanOrEqual(HIT);
+    await expect(links).toHaveText(expected);
+    await expect(page.getByTestId('rail-more')).toBeVisible({ visible: narrow });
+    for (const link of await links.all()) expect((await box(link)).height, (await link.textContent()) ?? '').toBeGreaterThanOrEqual(HIT);
     await expect(page.getByTestId('drafts-panel')).toBeInViewport();
   });
 });

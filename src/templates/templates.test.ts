@@ -1,3 +1,4 @@
+import { PALETTES, PaletteId } from '@dloizides/poster-render';
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 import { FM } from '../i18n/fm';
@@ -31,6 +32,12 @@ describe('videoFlier', () => {
 
     expect([video.content.blocks.script, video.content.blocks.venue, video.content.blocks.prices, video.style.palette, video.style.picture])
       .toEqual(['Saturday 13 December', preset.blocks.venue, preset.blocks.prices, 'night', undefined]);
+  });
+
+  it('ships a near-black shadow at 60% opacity, 0.15 em blur, 0.04 em below the text so it reads over the video', () => {
+    const video = videoFlier();
+
+    expect(video.content.textShadow).toEqual({ color: PALETTES[PaletteId.Night].background, opacity: 0.6, blur: 0.15, offsetX: 0, offsetY: 0.04 });
   });
 });
 

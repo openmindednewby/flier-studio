@@ -10,6 +10,7 @@ import { addFormTools } from './formTools';
 import { freeLinesBox } from './freeLinesView';
 import { mountSectionIndex } from './sectionIndex';
 import { button, el, fileButton, labelled } from './dom';
+import { flierShadowCard } from './shadowFields';
 import { sizeControl } from './sizeControl';
 import { UploadKind } from './UploadKind';
 
@@ -114,6 +115,7 @@ export function renderForm(container: HTMLElement, doc: FlierDoc, position: [num
     el('div', { class: 'row' }, LEAD_ROW.map((key) => controls[key])),
     el('p', { class: 'muted', text: FM('form.editing', String(position[0]), String(position[1])) }),
     ...groups(controls),
+    flierShadowCard(host),
     el('div', { class: 'row actions' }, [button('form.remove', 'remove-flier', actions.remove)]),
   ]);
   container.replaceChildren(el('h2', { class: 'fold-head' }, [foldToggle(body, { id: 'flier-form', title: FM('form.heading') })]), body);

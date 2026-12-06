@@ -4,6 +4,7 @@ import { FM } from '../i18n/fm';
 import { el, textButton } from './dom';
 import { sizeControl, type SizeTestIds, type StepLabels } from './sizeControl';
 import { STYLE_FONTS } from './styleFonts';
+import { lineShadowFields } from './shadowFields';
 import { styleSegment, styleSelect, styleSwatches } from './styleControls';
 import { clearOutline, drawnText, hushOutline, outlineOn } from './textOutline';
 
@@ -77,6 +78,7 @@ export function styleFields(target: StyleTarget, host: StyleHost, change: Change
       field(FM('style.spacing'), styleSelect(Object.keys(SPACING).map((k) => [k, FM(`style.spacings.${k}`)]), spacing, 'style-spacing', (v) => change({ letterSpacing: SPACING[v] }, 'style-spacing'))),
     ]),
     el('div', { class: 'style-row' }, [space('spaceAbove', 'style-space-above'), space('spaceBelow', 'style-space-below')]),
+    ...lineShadowFields(doc, now, change),
     field(FM('style.align'), styleSegment(Object.values(LineAlign).map((a) => [a, FM(`style.aligns.${a}`)]), now.align ?? '', 'style-align', (v) => change({ align: v as LineAlign }, `style-align-${v}`))),
   ];
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { Panel, openPanel } from './panel';
+import { Panel, openPanel, railControl } from './panel';
 import { seedPreset } from './seedPreset';
 
 test.beforeEach(async ({ page }) => { await seedPreset(page); });
@@ -67,6 +67,7 @@ test.describe('AC-29 the sidebar switches the panel', () => {
     const shadow = await drafts.evaluate((n) => getComputedStyle(n).boxShadow);
     expect(shadow).toContain(`${String(ACCENT_PX)}px`);
     for (const link of await page.getByTestId('section-nav').getByRole('link').all()) {
+      if (!(await link.isVisible())) continue;
       const b = await box(link);
       expect(b.height).toBeGreaterThanOrEqual(HIT);
       expect(b.width).toBeGreaterThanOrEqual(HIT);
@@ -76,7 +77,7 @@ test.describe('AC-29 the sidebar switches the panel', () => {
 
   test('the rail is walked from the keyboard: Enter on Generate opens the Generate panel', async ({ page }) => {
     await open(page);
-    const link = page.getByTestId('nav-ai');
+    const link = await railControl(page, 'nav-ai');
 
     await link.focus();
     await page.keyboard.press('Enter');
@@ -106,7 +107,7 @@ test.describe('AC-29 the sidebar switches the panel', () => {
   test('the Fliers item brings the fliers into view and keeps the open panel', async ({ page }) => {
     await open(page);
 
-    await page.getByTestId('nav-previews').click();
+    await (await railControl(page, 'nav-previews')).click();
 
     await expect(page.getByTestId('preview-1')).toBeInViewport();
     expect(await visiblePanels(page)).toEqual(['flier-form']);
@@ -114,7 +115,7 @@ test.describe('AC-29 the sidebar switches the panel', () => {
 
   test('collapsing the rail to icons is remembered after a reload and hides the captions', async ({ page }) => {
     await open(page);
-    const toggle = page.getByTestId('rail-toggle');
+    const toggle = await railControl(page, 'rail-toggle');
     expect((await box(toggle)).height).toBeGreaterThanOrEqual(HIT);
 
     await toggle.click();
@@ -139,6 +140,51 @@ test.describe('AC-29 the sidebar switches the panel', () => {
       expect(rail.x).toBe(0);
       expect(rail.width).toBeLessThanOrEqual(RAIL_MAX);
     }
+  });
+});
+
+test.describe('D-RAIL-1 at 360 the rail is four items plus More', () => {
+  test('the row holds All fliers, Flier, Drafts, Templates and More, each at least 44 px, and the rest wait in the closed menu', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'narrow rail');
+    await open(page);
+
+    const row = ['nav-all', 'nav-form', 'nav-drafts', 'nav-templates', 'rail-more'];
+
+    for (const id of row) {
+      const b = await box(page.getByTestId(id));
+      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(HIT);
+    }
+    for (const id of ['nav-ai', 'nav-previews', 'nav-configs', 'rail-toggle']) await expect(page.getByTestId(id)).toBeHidden();
+  });
+
+  test('More opens from the keyboard on Generate, arrows walk and wrap, Escape closes it back to More', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'narrow rail');
+    await open(page);
+    const more = page.getByTestId('rail-more');
+    await more.focus();
+
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByTestId('nav-ai')).toBeFocused();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByTestId('nav-previews')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByTestId('rail-toggle')).toBeFocused();
+    for (const id of ['nav-ai', 'nav-previews', 'nav-configs', 'rail-toggle']) expect((await box(page.getByTestId(id))).height).toBeGreaterThanOrEqual(HIT);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('rail-sheet')).toBeHidden();
+    await expect(more).toBeFocused();
+  });
+
+  test('at 1280 there is no More button and all seven items plus the toggle stay in the sidebar', async ({ page }, info) => {
+    test.skip(info.project.name === 'mobile', 'desktop rail');
+    await open(page);
+
+    await expect(page.getByTestId('rail-more')).toBeHidden();
+
+    for (const id of ['nav-all', 'nav-form', 'nav-drafts', 'nav-templates', 'nav-ai', 'nav-previews', 'nav-configs', 'rail-toggle']) await expect(page.getByTestId(id)).toBeVisible();
   });
 });
 
@@ -192,9 +238,9 @@ test.describe('AC-30 / AC-31 All fliers says what each setting changes', () => {
 
 test('AC-29 tapping Fliers in the rail makes it the active item instead of the last panel', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('nav-configs').click();
+  await openPanel(page, Panel.Configs);
 
-  await page.getByTestId('nav-previews').click();
+  await (await railControl(page, 'nav-previews')).click();
 
   await expect(page.getByTestId('nav-previews')).toHaveAttribute('aria-current', 'true');
   await expect(page.getByTestId('nav-configs')).not.toHaveAttribute('aria-current', 'true');

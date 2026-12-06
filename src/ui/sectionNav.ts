@@ -3,10 +3,12 @@ import { localFoldStore, type FoldStore } from './collapsible';
 import { el } from './dom';
 import { PanelKey } from './PanelKey';
 import { railIcon } from './railIcons';
+import { railMore } from './sectionNavMore';
 
 const RAIL_KEY = 'flier-studio:rail';
 const COLLAPSED = 'collapsed';
 const ORDER: readonly PanelKey[] = [PanelKey.All, PanelKey.Form, PanelKey.Drafts, PanelKey.Templates, PanelKey.Ai, PanelKey.Previews, PanelKey.Configs];
+const IN_MORE: readonly PanelKey[] = [PanelKey.Ai, PanelKey.Previews, PanelKey.Configs];
 
 export interface Rail {
   readonly nav: HTMLElement;
@@ -40,7 +42,11 @@ export function sectionRail(panels: Partial<Record<PanelKey, HTMLElement>>, flie
     const label = FM(`nav.${key}`);
     return el('a', { href: `#${(panels[key] ?? fliers).id}`, title: label, 'aria-label': label, 'data-testid': `nav-${key}`, 'aria-description': FM('hint.jump', label) }, [railIcon(key), el('span', { class: 'rail-label', text: label })]);
   });
+  const nav = el('nav', { class: 'rail', 'aria-label': FM('nav.label'), 'data-testid': 'section-nav' });
+  const moved = (i: number): boolean => IN_MORE.includes(ORDER[i]);
+  const more = railMore([...links.filter((_a, i) => moved(i)), railToggle(nav, store)]);
   const show = (key: PanelKey, reveal = false): void => {
+    more.markCurrent(IN_MORE.includes(key));
     links.forEach((a, i) => (ORDER[i] === key ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     const panel = panels[key];
     if (panel === undefined) {
@@ -53,8 +59,7 @@ export function sectionRail(panels: Partial<Record<PanelKey, HTMLElement>>, flie
     panel.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
   };
   links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); show(ORDER[i], true); }));
-  const nav = el('nav', { class: 'rail', 'aria-label': FM('nav.label'), 'data-testid': 'section-nav' }, [el('ul', {}, links.map((a) => el('li', {}, [a])))]);
-  nav.append(railToggle(nav, store));
+  nav.append(el('ul', { class: 'rail-row' }, links.filter((_a, i) => !moved(i)).map((a) => el('li', {}, [a]))), more.button, more.sheet);
   return { nav, show };
 }
 

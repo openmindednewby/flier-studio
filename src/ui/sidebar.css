@@ -2,18 +2,25 @@
 
 .rail { display: flex; gap: 2px; background: var(--surface); z-index: 6; }
 .rail ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; }
-.rail a, .rail .rail-toggle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-height: var(--hit); min-width: var(--hit); padding: 4px 2px; border: 0; border-radius: 8px; background: transparent; color: var(--text); text-decoration: none; text-align: center; line-height: 1.1; font-size: 0.72rem; font-weight: 400; }
+.rail a, .rail .rail-toggle, .rail .rail-more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-height: var(--hit); min-width: var(--hit); padding: 4px 2px; border: 0; border-radius: 8px; background: transparent; color: var(--text); text-decoration: none; text-align: center; line-height: 1.1; font-size: 0.72rem; font-weight: 400; }
 .rail a[aria-current="true"] { background: var(--background); box-shadow: inset 3px 0 0 var(--brand-fill); font-weight: 600; }
-.rail a:focus-visible, .rail .rail-toggle:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.rail a:focus-visible, .rail .rail-toggle:focus-visible, .rail .rail-more:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
 .rail-icon { flex: 0 0 20px; }
 .rail[data-collapsed="true"] .rail-label, .rail .rail-toggle .rail-label { display: none; }
 .rail .rail-toggle svg { transition: transform var(--motion-fast) var(--ease-standard); }
 @media (prefers-reduced-motion: reduce) { .rail .rail-toggle svg { transition: none; } }
 
 @media (max-width: 1023px) {
-  .rail { position: sticky; top: 0; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--border); }
-  .rail ul { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .rail a { min-height: 52px; min-width: 0; font-size: 0.68rem; }
+  .rail { position: sticky; top: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  .rail .rail-row { grid-column: span 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rail a, .rail .rail-more { min-height: 52px; min-width: 0; font-size: 0.68rem; }
+  .rail .rail-more[aria-expanded="true"] { background: var(--background); }
+  .rail .rail-more[data-current] { background: var(--background); box-shadow: inset 0 -3px 0 var(--brand-fill); font-weight: 600; }
+  .rail .rail-sheet { position: absolute; right: 4px; top: calc(100% + 4px); min-width: 208px; display: grid; gap: 2px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .rail .rail-sheet[hidden] { display: none; }
+  .rail .rail-sheet a, .rail .rail-sheet .rail-toggle { flex-direction: row; justify-content: flex-start; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; font-size: 0.9rem; }
+  .rail .rail-sheet a[aria-current="true"] { box-shadow: inset 3px 0 0 var(--brand-fill); }
+  .rail .rail-sheet .rail-label { display: inline; }
   .rail[data-collapsed="true"] a { min-height: var(--hit); }
   .rail a[aria-current="true"] { box-shadow: inset 0 -3px 0 var(--brand-fill); }
   .rail .rail-toggle svg { transform: rotate(90deg); }
@@ -23,7 +30,7 @@
 
 @media (max-width: 399px) {
   .rail { padding-inline: 4px; }
-  .rail a { padding-inline: 0; font-size: 0.64rem; }
+  .rail a, .rail .rail-more { padding-inline: 0; font-size: 0.64rem; }
 }
 
 @media (min-width: 1024px) {
@@ -34,7 +41,10 @@
   .rail ul { flex-direction: column; }
   .rail a { min-height: 60px; }
   .rail[data-collapsed="true"] a { min-height: 48px; }
-  .rail .rail-toggle { margin-top: auto; }
+  .rail .rail-more { display: none; }
+  .rail .rail-sheet, .rail .rail-sheet[hidden] { display: contents; }
+  .rail .rail-sheet > li { display: flex; flex-direction: column; }
+  .rail .rail-sheet > li:last-child { margin-top: auto; }
   .rail[data-collapsed="true"] .rail-toggle svg { transform: rotate(180deg); }
 }
 

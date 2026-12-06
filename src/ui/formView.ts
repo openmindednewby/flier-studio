@@ -9,6 +9,7 @@ import { FM } from '../i18n/fm';
 import { foldToggle } from './collapsible';
 import { addFormTools } from './formTools';
 import { freeLinesBox } from './freeLinesView';
+import { mountSectionIndex } from './sectionIndex';
 import { button, el, fileButton, labelled } from './dom';
 import { UploadKind } from './UploadKind';
 
@@ -113,6 +114,7 @@ export function renderForm(container: HTMLElement, doc: FlierDoc, position: [num
   ]);
   container.replaceChildren(el('h2', { class: 'fold-head' }, [foldToggle(body, { id: 'flier-form', title: FM('form.heading') })]), body);
   addFormTools(body, host);
+  mountSectionIndex(container);
 }
 
 /** AC-49: re-sorts the text fields to the selected flier's top-to-bottom order, keeping focus where it was. */

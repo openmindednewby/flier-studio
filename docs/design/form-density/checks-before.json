@@ -1,0 +1,87 @@
+{
+  "label": "before",
+  "base": "http://localhost:4179/",
+  "views": {
+    "mobile-360x640": {
+      "formHeight": 3196,
+      "formTop": -722,
+      "formLeft": 16,
+      "formWidth": 328,
+      "gapRailToForm": -344,
+      "controlsVisible": 47,
+      "testIds": 52,
+      "tapUnder44": [],
+      "clippedText": [],
+      "rows": [
+        {
+          "field": "format palette",
+          "aligned": true
+        },
+        {
+          "field": "fonts background",
+          "aligned": true
+        },
+        {
+          "field": "picture logo",
+          "aligned": true
+        }
+      ],
+      "indexLinks": [],
+      "overflowX": 0
+    },
+    "desktop-1280x800": {
+      "formHeight": 3172,
+      "formTop": 0,
+      "formLeft": 120,
+      "formWidth": 420,
+      "gapRailToForm": 32,
+      "controlsVisible": 47,
+      "testIds": 52,
+      "tapUnder44": [],
+      "clippedText": [],
+      "rows": [
+        {
+          "field": "format palette",
+          "aligned": true
+        },
+        {
+          "field": "fonts background",
+          "aligned": true
+        },
+        {
+          "field": "picture logo",
+          "aligned": true
+        }
+      ],
+      "indexLinks": [],
+      "overflowX": 0
+    },
+    "desktop-1536x864": {
+      "formHeight": 3172,
+      "formTop": 0,
+      "formLeft": 244,
+      "formWidth": 420,
+      "gapRailToForm": 156,
+      "controlsVisible": 47,
+      "testIds": 52,
+      "tapUnder44": [],
+      "clippedText": [],
+      "rows": [
+        {
+          "field": "format palette",
+          "aligned": true
+        },
+        {
+          "field": "fonts background",
+          "aligned": true
+        },
+        {
+          "field": "picture logo",
+          "aligned": true
+        }
+      ],
+      "indexLinks": [],
+      "overflowX": 0
+    }
+  }
+}

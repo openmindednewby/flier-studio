@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { TEXT_ROLES } from '../src/form/textRoles';
+import { FACE, outlinesNow, rendered } from './fontRolesShared';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
 
-const ROLE_COUNT = 11;
 const TITLE = 'KIZOMBA';
-const FACE = 'Anton';
 const OWN_FACE = 'Oswald';
 const TOUCH_SHOW_MS = 2000;
 const JUST_BEFORE_MS = TOUCH_SHOW_MS - 1;
@@ -24,24 +25,12 @@ function spyOnRuns(): void {
   Object.assign(window, { titleRuns: (t: string) => runs.filter((r) => r.text === t), clearRuns: () => { runs.length = 0; } });
 }
 
-async function rendered(page: Page): Promise<void> {
-  await expect(page.getByTestId('preview-grid')).toHaveAttribute('data-render', 'pending').catch(() => undefined);
-  await expect(page.getByTestId('preview-grid')).toHaveAttribute('data-render', 'done');
-}
-
 async function titleFonts(page: Page): Promise<Run[]> {
   return page.evaluate((t) => (window as unknown as { titleRuns: (k: string) => Run[] }).titleRuns(t), TITLE);
 }
 
 async function clearRuns(page: Page): Promise<void> {
   await page.evaluate(() => { (window as unknown as { clearRuns: () => void }).clearRuns(); });
-}
-
-async function outlinesNow(page: Page, testId: string): Promise<number[]> {
-  return page.evaluate((id) => {
-    document.querySelector<HTMLElement>(`[data-testid="${id}"]`)?.focus();
-    return [...document.querySelectorAll('[data-testid^="preview-"]')].map((f) => f.querySelectorAll('.text-outline').length);
-  }, testId);
 }
 
 async function setTitleFace(page: Page, face: string): Promise<void> {
@@ -53,6 +42,7 @@ async function setTitleFace(page: Page, face: string): Promise<void> {
 
 test.describe('Fonts by text role (AC-44) and highlight on hover/focus (AC-45)', () => {
   test.beforeEach(async ({ page }) => {
+    await seedPreset(page);
     await page.addInitScript(spyOnRuns);
     await page.goto('/');
     await rendered(page);
@@ -60,7 +50,7 @@ test.describe('Fonts by text role (AC-44) and highlight on hover/focus (AC-45)',
   });
 
   test('AC-44: the Fonts card lists every text role', async ({ page }) => {
-    await expect(page.getByTestId('all-fliers-row').locator('[data-testid^="role-"][aria-expanded]')).toHaveCount(ROLE_COUNT);
+    await expect(page.getByTestId('all-fliers-row').locator('[data-testid^="role-"][aria-expanded]')).toHaveCount(TEXT_ROLES.length);
   });
 
   test('AC-44: a face picked for Title redraws the title of every flier in it', async ({ page }) => {
@@ -220,71 +210,5 @@ test.describe('Fonts by text role (AC-44) and highlight on hover/focus (AC-45)',
     await expect(page.getByTestId('outline-peek'), 'the peek must still show just before 2 s').toBeVisible();
     await page.clock.fastForward(PAST_END_MS);
     await expect(page.getByTestId('outline-peek'), 'the peek must clear once 2 s have passed').toBeHidden();
-  });
-});
-
-const STEPS = 6;
-
-async function drawnPx(page: Page, host: string): Promise<number> {
-  return parseInt((await page.getByTestId(host).getByTestId('style-drawn').textContent()) ?? '0', 10);
-}
-
-test.describe('Width per text (AC-46)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await rendered(page);
-    await openPanel(page, Panel.All);
-  });
-
-  test('D44: widening the venue never draws its set size smaller', async ({ page }) => {
-    await page.getByTestId('role-venue').click();
-    const editor = page.getByTestId('role-editor');
-    for (let i = 0; i < STEPS; i += 1) await editor.getByTestId('style-larger').click();
-    await rendered(page);
-    const capped = await drawnPx(page, 'role-editor');
-
-    for (let i = 0; i < STEPS; i += 1) await editor.getByTestId('style-wider').click();
-    await rendered(page);
-
-    expect(await drawnPx(page, 'role-editor')).toBeGreaterThanOrEqual(capped);
-  });
-
-  test('AC-46: the flier Style panel has a width step and Reset restores the theme width', async ({ page }) => {
-    await openPanel(page, Panel.Form);
-    await page.getByTestId('style-venue').click();
-    const panel = page.getByTestId('style-panel');
-    await panel.getByTestId('style-wider').click();
-    await expect(panel.getByTestId('style-width')).toHaveValue('105');
-
-    await panel.getByTestId('style-reset').click();
-
-    await expect(panel.getByTestId('style-width')).toHaveValue('100');
-  });
-
-  test('AC-45: right after a reload with a saved role style, hovering and focusing a role outlines it', async ({ page, isMobile }) => {
-    await page.getByTestId('role-title').click();
-    await page.getByTestId('role-editor').getByTestId('style-font').selectOption(FACE);
-    await rendered(page);
-    await page.reload();
-    await rendered(page);
-    await openPanel(page, Panel.All);
-
-    const shown = await outlinesNow(page, 'role-prices');
-
-    expect(shown[0]).toBeGreaterThan(0);
-    test.skip(isMobile, 'hover needs a pointer');
-    await page.getByTestId('pick-theme').hover();
-    await page.getByTestId('role-title').hover();
-    await expect(page.locator('[data-testid="preview-1"] .text-outline').first()).toBeVisible();
-  });
-
-  test('AC-46: Larger alone never draws the venue smaller', async ({ page }) => {
-    await page.getByTestId('role-venue').click();
-    const before = await drawnPx(page, 'role-editor');
-
-    await page.getByTestId('role-editor').getByTestId('style-larger').click();
-    await rendered(page);
-
-    expect(await drawnPx(page, 'role-editor')).toBeGreaterThanOrEqual(before);
   });
 });

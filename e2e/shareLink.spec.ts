@@ -2,6 +2,9 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { kizombaPreset } from '../src/presets/kizomba';
 import { packPayload } from '../src/share/shareCodec';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const BASE = 'http://localhost:4178';
 const LINK_LIMIT = 8000;

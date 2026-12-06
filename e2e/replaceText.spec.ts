@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
+
+test.beforeEach(async ({ page }) => { await seedPreset(page); });
 
 const HIT = 44;
 const CENTRE_SHIFT = 0.5;

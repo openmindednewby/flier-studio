@@ -1,18 +1,25 @@
-import { PALETTES, PaletteId, render, type FlierDoc, type PosterAssets, type PosterCanvas, type PosterContext } from '@dloizides/poster-render';
+import { render, type FlierDoc, type PosterAssets, type PosterCanvas, type PosterContext } from '@dloizides/poster-render';
+import { DEFAULT_LOOK, type VideoLook, type VideoSource } from './videoLook';
 
-const FPS = 30;
-const BITS_PER_SECOND = 6_000_000;
+const BITS_PER_SECOND = 16_000_000;
 const MS_PER_SECOND = 1000;
-const VIDEO_FILTER = 'saturate(0.85) brightness(0.78) contrast(1.05)';
-const SHADE = PALETTES[PaletteId.Night].background;
+const DARKEN = 0.3;
 const BYTE = 255;
 const HEX = 16;
-const SHADE_STOPS: readonly (readonly [number, number])[] = [[0, 0.72], [0.3, 0.4], [0.62, 0.45], [1, 0.8]];
-const MP4 = 'video/mp4;codecs=avc1';
+const EDGE_STOPS: readonly (readonly [number, number])[] = [[0, 0.35], [0.3, 0], [0.62, 0.05], [1, 0.4]];
+const MP4 = 'video/mp4;codecs=avc1.640028';
+const MP4_BASE = 'video/mp4;codecs=avc1';
 const WEBM = 'video/webm;codecs=vp9';
-const loops = new WeakMap<HTMLCanvasElement, HTMLVideoElement>();
 
-const withAlpha = (hex: string, alpha: number): string => `${hex}${Math.round(alpha * BYTE).toString(HEX).padStart(2, '0')}`;
+interface Loop {
+  readonly video: HTMLVideoElement;
+  readonly paint: () => void;
+  onFrame?: () => void;
+}
+
+const loops = new WeakMap<HTMLCanvasElement, Loop>();
+
+const withAlpha = (hex: string, alpha: number): string => `${hex}${Math.round(Math.min(1, alpha) * BYTE).toString(HEX).padStart(2, '0')}`;
 
 function bind(target: CanvasRenderingContext2D, key: string | symbol): unknown {
   const value: unknown = Reflect.get(target, key);
@@ -47,21 +54,28 @@ export function textLayer(doc: FlierDoc, assets: PosterAssets, size: { width: nu
   return layer;
 }
 
-/** One frame: the faded video cropped to cover, a shade deepest at top and bottom, then the text layer. */
-export function paintFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, layer: HTMLCanvasElement): void {
+function drawCover(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, mono: boolean): void {
   const { width, height } = ctx.canvas;
-  ctx.fillStyle = SHADE;
+  if (video.videoWidth === 0) return;
+  const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
+  const w = video.videoWidth * scale;
+  const h = video.videoHeight * scale;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.filter = mono ? 'grayscale(1)' : 'none';
+  ctx.drawImage(video, (width - w) / 2, (height - h) / 2, w, h);
+  ctx.filter = 'none';
+}
+
+/** One frame: the video cropped to cover and darkened, the tint at the chosen fade, deeper at the edges, then the text. */
+export function paintFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, layer: HTMLCanvasElement, look: VideoLook): void {
+  const { width, height } = ctx.canvas;
+  ctx.fillStyle = look.tint;
   ctx.fillRect(0, 0, width, height);
-  if (video.videoWidth > 0) {
-    const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
-    const w = video.videoWidth * scale;
-    const h = video.videoHeight * scale;
-    ctx.filter = VIDEO_FILTER;
-    ctx.drawImage(video, (width - w) / 2, (height - h) / 2, w, h);
-    ctx.filter = 'none';
-  }
+  drawCover(ctx, video, look.mono);
+  ctx.fillStyle = withAlpha(DEFAULT_LOOK.tint, DARKEN);
+  ctx.fillRect(0, 0, width, height);
   const shade = ctx.createLinearGradient(0, 0, 0, height);
-  SHADE_STOPS.forEach(([at, alpha]) => shade.addColorStop(at, withAlpha(SHADE, alpha)));
+  EDGE_STOPS.forEach(([at, extra]) => shade.addColorStop(at, withAlpha(look.tint, look.fade + extra)));
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(layer, 0, 0);
@@ -73,43 +87,57 @@ function videoOf(url: string): HTMLVideoElement {
   return video;
 }
 
-/** Plays the flier's video behind its text on `canvas` until the canvas leaves the page. */
-export function playOn(canvas: HTMLCanvasElement, doc: FlierDoc, assets: PosterAssets, url: string): void {
+function onEveryFrame(video: HTMLVideoElement, alive: () => boolean, step: () => void): void {
+  if ('requestVideoFrameCallback' in video) {
+    const next = (): void => { if (alive()) { step(); video.requestVideoFrameCallback(next); } };
+    video.requestVideoFrameCallback(next);
+    return;
+  }
+  const tick = (): void => { if (alive()) { step(); requestAnimationFrame(tick); } };
+  requestAnimationFrame(tick);
+}
+
+/** Plays the flier's video behind its text on `canvas`, one paint per video frame, until the canvas leaves the page. */
+export function playOn(canvas: HTMLCanvasElement, doc: FlierDoc, assets: PosterAssets, source: VideoSource): void {
   const ctx = canvas.getContext('2d');
   if (ctx === null) return;
   const layer = textLayer(doc, assets, canvas);
-  const video = videoOf(url);
-  loops.set(canvas, video);
-  const tick = (): void => {
-    if (!canvas.isConnected) {
-      video.pause();
-      video.removeAttribute('src');
-      return;
-    }
-    paintFrame(ctx, video, layer);
-    requestAnimationFrame(tick);
+  const video = videoOf(source.url);
+  const loop: Loop = { video, paint: () => { paintFrame(ctx, video, layer, source.look); loop.onFrame?.(); } };
+  loops.set(canvas, loop);
+  const alive = (): boolean => {
+    if (canvas.isConnected) return true;
+    video.pause();
+    video.removeAttribute('src');
+    return false;
   };
-  video.addEventListener('loadeddata', () => requestAnimationFrame(tick), { once: true });
+  video.addEventListener('loadeddata', () => { loop.paint(); onEveryFrame(video, alive, loop.paint); }, { once: true });
   void video.play().catch(() => undefined);
 }
 
-/** True when `canvas` plays a video flier. */
-export const playsVideo = (canvas: HTMLCanvasElement): boolean => loops.has(canvas);
+function recorderType(): string {
+  return [MP4, MP4_BASE, WEBM].find((type) => MediaRecorder.isTypeSupported(type)) ?? WEBM;
+}
 
-/** Records one full loop of the video flier on `canvas`: MP4 where the browser can, else WebM. */
+/** Records one loop of the video flier on `canvas`, one recorded frame per video frame; MP4 where possible, else WebM. */
 export async function recordLoop(canvas: HTMLCanvasElement): Promise<{ blob: Blob; ext: string }> {
-  const video = loops.get(canvas);
-  if (video === undefined) throw new Error('no video on this flier');
-  const mimeType = MediaRecorder.isTypeSupported(MP4) ? MP4 : WEBM;
-  const recorder = new MediaRecorder(canvas.captureStream(FPS), { mimeType, videoBitsPerSecond: BITS_PER_SECOND });
+  const loop = loops.get(canvas);
+  if (loop === undefined) throw new Error('no video on this flier');
+  const mimeType = recorderType();
+  const stream = canvas.captureStream(0);
+  const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[];
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: BITS_PER_SECOND });
   const parts: Blob[] = [];
   recorder.addEventListener('dataavailable', (e) => parts.push(e.data));
   const stopped = new Promise<void>((resolve) => { recorder.addEventListener('stop', () => resolve(), { once: true }); });
-  video.currentTime = 0;
-  await video.play();
+  loop.video.pause();
+  loop.video.currentTime = 0;
+  loop.onFrame = (): void => track.requestFrame();
   recorder.start();
-  await new Promise<void>((resolve) => { setTimeout(resolve, video.duration * MS_PER_SECOND); });
+  await loop.video.play();
+  await new Promise<void>((resolve) => { setTimeout(resolve, loop.video.duration * MS_PER_SECOND); });
   recorder.stop();
+  loop.onFrame = undefined;
   await stopped;
-  return { blob: new Blob(parts, { type: mimeType.split(';')[0] }), ext: mimeType === MP4 ? 'mp4' : 'webm' };
+  return { blob: new Blob(parts, { type: mimeType.split(';')[0] }), ext: mimeType.startsWith('video/mp4') ? 'mp4' : 'webm' };
 }

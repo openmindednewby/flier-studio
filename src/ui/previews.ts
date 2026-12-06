@@ -8,6 +8,7 @@ import { afterRender, rememberBoxes } from './textOutline';
 import { recordingCanvas } from './textRuns';
 import { fieldUnder, rememberHitBoxes, trackSections } from './posterSections';
 import { playOn, recordLoop } from '../video/videoFlier';
+import type { VideoSource } from '../video/videoLook';
 
 export async function downloadCanvas(canvas: HTMLCanvasElement, doc: FlierDoc, index: number, fonts: FontLoader = document.fonts): Promise<void> {
   await fontsReady(fonts);
@@ -104,7 +105,7 @@ export interface PreviewView {
   fonts?: FontLoader;
   pause?: () => Promise<void>;
   current?: () => boolean;
-  videos?: readonly (string | undefined)[];
+  videos?: readonly (VideoSource | undefined)[];
   canvases?: readonly HTMLCanvasElement[];
 }
 
@@ -133,7 +134,7 @@ export async function renderPreviews(container: HTMLElement, docs: readonly Flie
     ]);
   });
   container.replaceChildren(...figures);
-  docs.forEach((doc, i) => { const url = view.videos?.[i]; if (url !== undefined && errors[i] === null) playOn(canvases[i], doc, assets, url); });
+  docs.forEach((doc, i) => { const source = view.videos?.[i]; if (source !== undefined && errors[i] === null) playOn(canvases[i], doc, assets, source); });
   afterRender();
   return canvases;
 }

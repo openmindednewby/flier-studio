@@ -1,0 +1,6 @@
+.video-body { display: grid; gap: 10px; }
+.video-setting { display: grid; grid-template-columns: minmax(7em, auto) minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.tint-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tint-swatch, .tint-custom { width: var(--hit); height: var(--hit); min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--border); flex: 0 0 auto; }
+.tint-swatch[aria-pressed="true"] { border-color: var(--brand-fill); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand-fill); }
+.tint-custom { background: none; cursor: pointer; }

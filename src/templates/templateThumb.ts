@@ -2,6 +2,7 @@ import { render, type PosterCanvas } from '@dloizides/poster-render';
 import { toDoc, type ThemedFlier } from '../theme/flierTheme';
 import type { AssetBook } from '../ui/assets';
 import { paintFrame, textLayer } from '../video/videoFlier';
+import { videoSourceOf } from '../video/videoLook';
 
 const THUMB_PIXELS = 128;
 const JPEG_QUALITY = 0.8;
@@ -23,10 +24,9 @@ export async function templateThumb(flier: ThemedFlier, assets: AssetBook): Prom
   const book = await assets.forDocs([doc]);
   const page = document.createElement('canvas');
   render(doc, book, page as unknown as PosterCanvas);
-  if (flier.video !== undefined) {
-    const ctx = page.getContext('2d');
-    if (ctx !== null) paintFrame(ctx, await videoFrame(flier.video), textLayer(doc, book, page));
-  }
+  const source = videoSourceOf(flier);
+  const ctx = page.getContext('2d');
+  if (source !== undefined && ctx !== null) paintFrame(ctx, await videoFrame(source.url), textLayer(doc, book, page), source.look);
   const thumb = document.createElement('canvas');
   thumb.width = THUMB_PIXELS;
   thumb.height = Math.round((THUMB_PIXELS * page.height) / page.width);

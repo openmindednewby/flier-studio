@@ -36,6 +36,7 @@ import { button, el } from './ui/dom';
 import { draftTime, draftsPanel, thumbOf } from './ui/draftsPanel';
 import { createMiniPreview } from './ui/miniPreview';
 import { focusInitial, renderForm, sortTextFields } from './ui/formView';
+import { appendVideoGroup, videoSourceOf } from './ui/videoControls';
 import { downloadCanvas, markSelected, renderPreviews } from './ui/previews';
 import { renderGate } from './ui/renderGate';
 import { renderPromptPanel } from './ui/promptPanel';
@@ -112,7 +113,7 @@ function refreshPreviews(): void {
   previewGrid.dataset.render = 'pending';
   timer = window.setTimeout(async () => {
     const book = await assets.forDocs(docs);
-    const canvases = current() ? await renderPreviews(previewGrid, docs, book, { selected: state.selected, select: pick, enlarge, edit: editSection, remove: removeFlier, current, videos: state.fliers.map((f) => f.video) }) : null;
+    const canvases = current() ? await renderPreviews(previewGrid, docs, book, { selected: state.selected, select: pick, enlarge, edit: editSection, remove: removeFlier, current, videos: state.fliers.map(videoSourceOf) }) : null;
     if (canvases === null) return;
     state.canvases = canvases;
     mini.update(state.canvases[state.selected], state.selected, docs.length);
@@ -137,6 +138,7 @@ function showForm(): void {
     restyleAll: (edit) => { state.fliers = withDocs(state.fliers, docsOf().map(edit)); refreshPreviews(); },
     remove: () => removeFlier(state.selected),
   });
+  appendVideoGroup(formBox, state.fliers[state.selected], (look) => { state.fliers[state.selected].videoLook = look; showForm(); refreshPreviews(); });
   sortTextFields(formBox, drawnRoles());
 }
 

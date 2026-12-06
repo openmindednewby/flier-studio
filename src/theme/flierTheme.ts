@@ -1,4 +1,5 @@
 import type { FlierDoc } from '@dloizides/poster-render';
+import type { VideoLook } from '../video/videoLook';
 import { ThemeId } from './ThemeId';
 
 export const STYLE_KEYS = ['layout', 'palette', 'fonts', 'background', 'picture', 'logo', 'tuning', 'rows'] as const;
@@ -14,6 +15,7 @@ export interface ThemedFlier {
   style: FlierStyle;
   kept?: Record<string, FlierStyle | undefined>;
   video?: string;
+  videoLook?: VideoLook;
 }
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;

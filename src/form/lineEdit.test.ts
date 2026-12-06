@@ -1,6 +1,6 @@
 import { LineTieKind, type FlierDoc } from '@dloizides/poster-render';
 import { describe, expect, it } from 'vitest';
-import { FIELD_LINES, TITLE_PAIR, percent, resetLines, restyle, setSize, setTie, stepSize, stepWidth, styleOf, tieOf } from './lineEdit';
+import { FIELD_LINES, TITLE_PAIR, resetLines, restyle, setSize, setTie, styleOf, tieOf } from './lineEdit';
 
 const doc = (extra: Partial<FlierDoc> = {}): FlierDoc => ({ blocks: { title: 'KIZOMBA' }, ...extra }) as FlierDoc;
 
@@ -29,40 +29,6 @@ describe('resetLines', () => {
     const next = resetLines(base, ['title']);
 
     expect(next.lineStyles).toEqual({ footer: { weight: 700 } });
-  });
-});
-
-describe('stepSize', () => {
-  it('with one step up from the theme size, sets 105%', () => {
-    const base = doc();
-
-    const next = stepSize(base, ['title'], 1);
-
-    expect(percent(styleOf(next, 'title').sizeScale ?? 1)).toBe('105%');
-  });
-
-  it('with a step back to 100%, drops the override', () => {
-    const base = doc({ lineStyles: { title: { sizeScale: 1.05 } } });
-
-    const next = stepSize(base, ['title'], -1);
-
-    expect(next.lineStyles).toBeUndefined();
-  });
-
-  it('with many steps down, stops at the smallest step, 5%', () => {
-    const base = doc();
-
-    const next = stepSize(base, ['title'], -40);
-
-    expect(styleOf(next, 'title').sizeScale).toBe(0.05);
-  });
-
-  it('with many steps up, grows past 300% with no ceiling', () => {
-    const base = doc({ lineStyles: { title: { sizeScale: 3 } } });
-
-    const next = stepSize(base, ['title'], 10);
-
-    expect(styleOf(next, 'title').sizeScale).toBe(3.5);
   });
 });
 
@@ -105,24 +71,6 @@ describe('setSize', () => {
     const next = setSize(base, ['title'], 1.2);
 
     expect(tieOf(next, TITLE_PAIR)).toBe(LineTieKind.Size);
-  });
-});
-
-describe('stepWidth', () => {
-  it('with many steps up, widens past 150% with no ceiling', () => {
-    const base = doc({ lineStyles: { venue: { widthScale: 1.5 } } });
-
-    const next = stepWidth(base, ['venue'], 4);
-
-    expect(styleOf(next, 'venue').widthScale).toBe(1.7);
-  });
-
-  it('with many steps down, narrows below 50% to the smallest step, 5%', () => {
-    const base = doc({ lineStyles: { venue: { widthScale: 0.5 } } });
-
-    const next = stepWidth(base, ['venue'], -20);
-
-    expect(styleOf(next, 'venue').widthScale).toBe(0.05);
   });
 });
 

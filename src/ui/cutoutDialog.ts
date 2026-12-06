@@ -3,6 +3,7 @@ import { BRUSH_CSS, brushRadiusPx, nextZoom, ZOOM } from '../cutout/brushScale';
 import { encodeOffThread } from '../cutout/encodeOffThread';
 import { FM } from '../i18n/fm';
 import { button, el } from './dom';
+import { PIXEL_UNIT, sizeControl, TIMES_UNIT } from './sizeControl';
 
 export interface CutoutDialogActions {
   cut(): Promise<CutResult | undefined>;
@@ -39,27 +40,29 @@ function toolToggles(state: ToolState): HTMLButtonElement[] {
   return toggles;
 }
 
-function zoomControls(canvas: HTMLCanvasElement): [HTMLButtonElement, HTMLOutputElement, HTMLButtonElement] {
-  let zoom: number = ZOOM.min;
-  const shown = el('output', { 'data-testid': 'cutout-zoom', 'aria-live': 'polite', text: FM('cutout.zoom', String(zoom)) });
-  const apply = (step: number): void => {
-    const base = canvas.clientWidth / zoom;
-    zoom = nextZoom(zoom, step);
-    canvas.style.width = zoom === ZOOM.min ? '' : `${base * zoom}px`;
-    canvas.classList.toggle('zoomed', zoom > ZOOM.min);
-    shown.textContent = FM('cutout.zoom', String(zoom));
+function zoomControl(canvas: HTMLCanvasElement): HTMLElement {
+  const zoom = { now: ZOOM.min as number };
+  const apply = (next: number): void => {
+    const base = canvas.clientWidth / zoom.now;
+    zoom.now = nextZoom(next, 0);
+    canvas.style.width = zoom.now === ZOOM.min ? '' : `${String(base * zoom.now)}px`;
+    canvas.classList.toggle('zoomed', zoom.now > ZOOM.min);
   };
-  return [button('cutout.zoomOut', 'cutout-zoom-out', () => apply(-1)), shown, button('cutout.zoomIn', 'cutout-zoom-in', () => apply(1))];
+  const ids = { smaller: 'cutout-zoom-out', range: 'cutout-zoom-slider', number: 'cutout-zoom', larger: 'cutout-zoom-in' };
+  const control = sizeControl({ name: FM('cutout.zoomName'), scale: ZOOM.min, slider: ZOOM, typed: ZOOM, unit: TIMES_UNIT, ids, labels: { smaller: 'cutout.zoomOut', larger: 'cutout.zoomIn' }, live: apply, commit: apply });
+  return el('div', { class: 'cutout-tool' }, [el('span', { text: FM('cutout.zoomName') }), control]);
 }
 
 function brushTools(canvas: HTMLCanvasElement): Tools {
   const state: ToolState = { mode: BrushMode.Erase, moving: false };
-  const size = el('input', { type: 'range', min: String(BRUSH_CSS.min), max: String(BRUSH_CSS.max), 'data-testid': 'cutout-brush', 'aria-description': FM('hint.field', FM('cutout.brush')) });
-  size.value = String(BRUSH_CSS.start);
+  const brush = { min: BRUSH_CSS.min, max: BRUSH_CSS.max };
+  const size = sizeControl({ name: FM('cutout.brush'), scale: BRUSH_CSS.start, slider: brush, typed: brush, unit: PIXEL_UNIT, ids: { range: 'cutout-brush', number: 'cutout-brush-value' }, live: () => undefined, commit: () => undefined });
+  const slider = size.querySelector<HTMLInputElement>('input[type="range"]');
   const toggles = toolToggles(state);
-  const [zoomOut, zoomShown, zoomIn] = zoomControls(canvas);
-  const row = el('div', { class: 'row tools' }, [...toggles, zoomOut, zoomShown, zoomIn, el('label', {}, [el('span', { text: FM('cutout.brush') }), size])]);
-  return { row, controls: [...toggles, zoomOut, zoomIn, size], state, radiusCss: () => Number(size.value) };
+  const zoom = zoomControl(canvas);
+  const row = el('div', { class: 'row tools' }, [...toggles, zoom, el('div', { class: 'cutout-tool' }, [el('span', { text: FM('cutout.brush') }), size])]);
+  const controls = [...toggles, ...zoom.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input'), ...size.querySelectorAll<HTMLInputElement>('input')];
+  return { row, controls, state, radiusCss: () => Number(slider?.value ?? BRUSH_CSS.start) };
 }
 
 function panWhenMoving(stage: HTMLElement, state: ToolState): void {

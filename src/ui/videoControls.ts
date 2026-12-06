@@ -3,11 +3,10 @@ import type { ThemedFlier } from '../theme/flierTheme';
 import { DEFAULT_LOOK, FADE_RANGE, TINT_SWATCHES, type VideoLook } from '../video/videoLook';
 import { foldToggle } from './collapsible';
 import { el } from './dom';
+import { sizeControl } from './sizeControl';
 import '../video/video.css';
 
 export { videoSourceOf } from '../video/videoLook';
-
-const PERCENT = 100;
 
 function swatch(name: string, hex: string, look: VideoLook, pick: (tint: string) => void): HTMLButtonElement {
   const label = FM(`video.tints.${name}`);
@@ -26,12 +25,10 @@ function tintRow(look: VideoLook, pick: (tint: string) => void): HTMLElement {
 }
 
 function fadeRow(look: VideoLook, set: (fade: number) => void): HTMLElement {
-  const range = el('input', { type: 'range', min: String(FADE_RANGE.min), max: String(FADE_RANGE.max), step: String(FADE_RANGE.step), 'data-testid': 'video-fade', 'aria-label': FM('video.fade') });
-  range.value = String(look.fade);
-  const value = el('output', { 'data-testid': 'video-fade-value', text: `${String(Math.round(look.fade * PERCENT))}%` });
-  range.addEventListener('input', (e) => { e.stopPropagation(); value.textContent = `${String(Math.round(Number(range.value) * PERCENT))}%`; });
-  range.addEventListener('change', () => set(Number(range.value)));
-  return el('label', { class: 'video-setting' }, [el('span', { text: FM('video.fade') }), range, value]);
+  const range = { min: FADE_RANGE.min, max: FADE_RANGE.max, step: FADE_RANGE.step };
+  const control = sizeControl({ name: FM('video.fade'), scale: look.fade, slider: range, typed: range, step: FADE_RANGE.step, ids: { range: 'video-fade', number: 'video-fade-value' }, commit: (fade) => set(fade) });
+  for (const type of ['input', 'change']) control.addEventListener(type, (e) => e.stopPropagation());
+  return el('div', { class: 'video-setting' }, [el('span', { text: FM('video.fade') }), control]);
 }
 
 function monoRow(look: VideoLook, set: (mono: boolean) => void): HTMLElement {

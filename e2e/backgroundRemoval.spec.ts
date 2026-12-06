@@ -50,7 +50,7 @@ test('Remove background cuts the flier picture on the device, opens on Use cut-o
   await expect(page.getByTestId('cutout-keep')).toHaveAccessibleName('Keep');
   await page.getByTestId('cutout-zoom-in').click();
   await page.getByTestId('cutout-zoom-in').click();
-  await expect(page.getByTestId('cutout-zoom')).toHaveText('3x');
+  await expect(page.getByTestId('cutout-zoom')).toHaveValue('3');
   expect(await page.getByTestId('cutout-canvas').evaluate((c) => c.clientWidth)).toBeCloseTo(shownWidth * 3, -1);
   await expect(page.locator('#cutout-title')).toBeInViewport({ ratio: 1 });
   await page.getByTestId('cutout-use').click();

@@ -254,11 +254,11 @@ test.describe('Width per text (AC-46)', () => {
     await page.getByTestId('style-venue').click();
     const panel = page.getByTestId('style-panel');
     await panel.getByTestId('style-wider').click();
-    await expect(panel.getByTestId('style-width')).toHaveText('105%');
+    await expect(panel.getByTestId('style-width')).toHaveValue('105');
 
     await panel.getByTestId('style-reset').click();
 
-    await expect(panel.getByTestId('style-width')).toHaveText('100%');
+    await expect(panel.getByTestId('style-width')).toHaveValue('100');
   });
 
   test('AC-45: right after a reload with a saved role style, hovering and focusing a role outlines it', async ({ page, isMobile }) => {

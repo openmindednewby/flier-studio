@@ -48,8 +48,8 @@ async function press(page: Page, button: Locator, times: number): Promise<void> 
 async function scaleUp(page: Page, editor: Locator): Promise<void> {
   await press(page, editor.getByTestId('style-larger'), SIZE_CLICKS);
   await press(page, editor.getByTestId('style-wider'), WIDTH_CLICKS);
-  await expect(editor.getByTestId('style-size')).toHaveText('170%');
-  await expect(editor.getByTestId('style-width')).toHaveText('150%');
+  await expect(editor.getByTestId('style-size')).toHaveValue('170');
+  await expect(editor.getByTestId('style-width')).toHaveValue('150');
 }
 
 function expectGrown(before: Map<number, Drawn>, after: Map<number, Drawn>, fliers: readonly number[]): void {

@@ -1,7 +1,8 @@
 import { LineAlign, PALETTES, type FlierDoc, type LineKey, type LineStyle } from '@dloizides/poster-render';
-import { percent, resetLines, restyle, stepSize, stepWidth, styleOf } from '../form/lineEdit';
+import { resetLines, restyle, styleOf } from '../form/lineEdit';
 import { FM } from '../i18n/fm';
 import { el, textButton } from './dom';
+import { sizeControl, type SizeTestIds, type StepLabels } from './sizeControl';
 import { STYLE_FONTS } from './styleFonts';
 import { styleSegment, styleSelect, styleSwatches } from './styleControls';
 import { clearOutline, drawnText, hushOutline, outlineOn } from './textOutline';
@@ -35,27 +36,22 @@ const inkOf = (doc: FlierDoc): string | undefined => (PALETTES as Record<string,
 
 type Change = (patch: LineStyle | null, focus: string) => void;
 
-interface Stepper {
+interface ScaleField {
   readonly prop: 'sizeScale' | 'widthScale';
-  readonly ids: readonly [string, string, string];
-  readonly labels: readonly [string, string];
-  step(doc: FlierDoc, lines: readonly LineKey[], steps: number): FlierDoc;
+  readonly ids: SizeTestIds;
+  readonly labels: StepLabels;
 }
 
-const SIZE: Stepper = { prop: 'sizeScale', ids: ['style-smaller', 'style-size', 'style-larger'], labels: ['lines.smaller', 'lines.larger'], step: stepSize };
-const WIDTH: Stepper = { prop: 'widthScale', ids: ['style-narrower', 'style-width', 'style-wider'], labels: ['style.narrower', 'style.wider'], step: stepWidth };
+const SIZE: ScaleField = { prop: 'sizeScale', ids: { smaller: 'style-smaller', range: 'style-size-slider', number: 'style-size', larger: 'style-larger' }, labels: { smaller: 'lines.smaller', larger: 'lines.larger' } };
+const WIDTH: ScaleField = { prop: 'widthScale', ids: { smaller: 'style-narrower', range: 'style-width-slider', number: 'style-width', larger: 'style-wider' }, labels: { smaller: 'style.narrower', larger: 'style.wider' } };
+const SCALE_SLIDER = { min: 0.2, max: 3 };
+const SCALE_TYPED = { min: 0.05, max: 5 };
+const SCALE_STEP = 0.05;
 
-function stepper(target: StyleTarget, host: StyleHost, change: Change, s: Stepper): HTMLElement {
-  const go = (steps: number, id: string): void => change({ [s.prop]: styleOf(s.step(host.doc(), target.lines, steps), target.lines[0])[s.prop] }, id);
-  const node = el('div', { class: 'style-step' }, [
-    textButton('−', s.ids[0], () => go(-1, s.ids[0])),
-    el('output', { 'data-testid': s.ids[1], text: percent(styleOf(host.doc(), target.lines[0])[s.prop] ?? 1) }),
-    textButton('+', s.ids[2], () => go(1, s.ids[2])),
-  ]);
-  node.firstElementChild?.setAttribute('aria-label', FM(s.labels[0], target.name));
-  node.lastElementChild?.setAttribute('aria-label', FM(s.labels[1], target.name));
-  return node;
-}
+const scaleField = (target: StyleTarget, host: StyleHost, change: Change, f: ScaleField): HTMLElement => sizeControl({
+  name: target.name, scale: styleOf(host.doc(), target.lines[0])[f.prop] ?? 1, slider: SCALE_SLIDER, typed: SCALE_TYPED, step: SCALE_STEP, ids: f.ids, labels: f.labels,
+  commit: (scale, focus) => change({ [f.prop]: scale === 1 ? undefined : scale }, focus),
+});
 
 const drawn = (target: StyleTarget): HTMLElement => el('output', { class: 'style-drawn', 'data-testid': 'style-drawn', 'data-drawn-lines': target.lines.join(' '), text: drawnText(target.lines) });
 
@@ -71,9 +67,10 @@ export function styleFields(target: StyleTarget, host: StyleHost, change: Change
     field(FM('style.applyTo'), styleSegment([['this', FM('style.thisFlier')], ['all', FM('style.allFliers', String(host.count))]], scope.all ? 'all' : 'this', 'style-scope', (v) => { scope.set(v === 'all'); change(null, `style-scope-${v}`); })),
     el('div', { class: 'style-row' }, [
       field(FM('style.font'), styleSelect(['', ...STYLE_FONTS].map((f) => [f, f === '' ? FM('style.themeFont') : f]), now.font ?? '', 'style-font', (v) => change({ font: v === '' ? undefined : v }, 'style-font'))),
-      field(FM('style.size'), stepper(target, host, change, SIZE)),
+      field(FM('style.drawn'), drawn(target)),
     ]),
-    el('div', { class: 'style-row' }, [field(FM('style.width'), stepper(target, host, change, WIDTH)), field(FM('style.drawn'), drawn(target))]),
+    field(FM('style.size'), scaleField(target, host, change, SIZE)),
+    field(FM('style.width'), scaleField(target, host, change, WIDTH)),
     field(FM('style.colour'), styleSwatches(swatchesOf(doc), now.color, (c, testId) => change({ color: c }, testId), inkOf(doc))),
     el('div', { class: 'style-row' }, [
       field(FM('style.weight'), styleSegment([['bold', FM('style.bold')], ['italic', FM('style.italic')]], [bold ? 'bold' : '', now.italic === true ? 'italic' : ''], 'style', (v) => change(v === 'bold' ? { weight: bold ? REGULAR : BOLD } : { italic: now.italic === true ? undefined : true }, `style-${v}`))),

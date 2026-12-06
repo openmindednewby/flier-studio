@@ -37,6 +37,7 @@ dialog.confirm p { margin: 0 0 16px; }
 .line-size small { color: var(--text-secondary); overflow-wrap: anywhere; }
 .size-control { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .size-control input[type="range"] { flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0; }
+.cutout-tool { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; }
 .size-number { display: inline-flex; align-items: center; gap: 2px; flex: none; }
 .size-control input[type="number"] { width: 3.6em; min-width: 44px; padding-inline: 4px; min-height: 44px; text-align: end; font-variant-numeric: tabular-nums; }
 .size-control button { width: 44px; min-width: 44px; min-height: 44px; padding: 0; flex: none; }
@@ -60,9 +61,6 @@ dialog.confirm p { margin: 0 0 16px; }
 .check-row input[type="checkbox"]:checked { background: linear-gradient(var(--brand-fill), var(--brand-fill)) center / 20px 20px no-repeat; }
 .check-row input[type="checkbox"]:checked::after { content: "\2713"; color: Canvas; font-size: 14px; font-weight: 700; line-height: 1; }
 .check-row input[type="checkbox"]:focus-visible { outline: 2px solid var(--brand-fill); outline-offset: -8px; }
-.style-step { display: grid; grid-template-columns: 44px minmax(52px, 1fr) 44px; gap: 4px; align-items: center; }
-.style-step button { width: 44px; min-height: 44px; padding: 0; }
-.style-step output { min-width: 52px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .style-seg { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 6px; }
 .style-seg button { width: 100%; min-height: 44px; padding: 0 4px; }
 .style-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

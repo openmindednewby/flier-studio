@@ -1,13 +1,15 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { Panel, openPanel } from './panel';
+import { seedPreset } from './seedPreset';
 
 const TITLE = 'KIZOMBA';
-const SIZE_CLICKS = 14;
-const WIDTH_CLICKS = 10;
+const SIZE: ScaleInput = { field: 'style-size', typed: '165', stepper: 'style-larger' };
+const WIDTH: ScaleInput = { field: 'style-width', typed: '145', stepper: 'style-wider' };
 const GROWN = 1.1;
 
 interface Size { w: number; h: number }
 interface Drawn extends Size { flier: number }
+interface ScaleInput { field: string; typed: string; stepper: string }
 
 function spyOnTitle(title: string): void {
   const drawn = new WeakMap<HTMLCanvasElement, Size>();
@@ -38,16 +40,17 @@ async function lastDrawn(page: Page): Promise<Map<number, Drawn>> {
   return new Map(all.map((d) => [d.flier, d]));
 }
 
-async function press(page: Page, button: Locator, times: number): Promise<void> {
-  for (let i = 0; i < times; i++) {
-    await button.click();
-    await rendered(page);
-  }
+async function typeThenStep(page: Page, editor: Locator, input: ScaleInput): Promise<void> {
+  await editor.getByTestId(input.field).fill(input.typed);
+  await editor.getByTestId(input.field).press('Enter');
+  await rendered(page);
+  await editor.getByTestId(input.stepper).click();
+  await rendered(page);
 }
 
 async function scaleUp(page: Page, editor: Locator): Promise<void> {
-  await press(page, editor.getByTestId('style-larger'), SIZE_CLICKS);
-  await press(page, editor.getByTestId('style-wider'), WIDTH_CLICKS);
+  await typeThenStep(page, editor, SIZE);
+  await typeThenStep(page, editor, WIDTH);
   await expect(editor.getByTestId('style-size')).toHaveValue('170');
   await expect(editor.getByTestId('style-width')).toHaveValue('150');
 }
@@ -65,6 +68,7 @@ function expectGrown(before: Map<number, Drawn>, after: Map<number, Drawn>, flie
 
 test.describe('Size and Width scale the drawn line (owner bug, FLIER-2 "Flier Studio follow-ups")', () => {
   test.beforeEach(async ({ page }) => {
+    await seedPreset(page);
     await page.addInitScript(spyOnTitle, TITLE);
     await page.goto('/');
     await rendered(page);

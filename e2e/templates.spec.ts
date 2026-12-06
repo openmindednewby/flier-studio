@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { Panel, openPanel } from './panel';
 
 const PRESET_FLIERS = 4;
+const BUILT_IN_TEMPLATES = PRESET_FLIERS + 1;
 const SAVED_NAME = 'Autumn social';
 const RENAMED = 'Winter social';
 
@@ -20,7 +21,7 @@ test.describe('templates section (FLIER-TPL-1 "Flier templates section")', () =>
   });
 
   test('the nav opens Templates with 4 built-ins and Use on the first one focused; Use adds exactly one flier', async ({ page }) => {
-    await expect(page.getByTestId('templates-builtin').getByRole('listitem')).toHaveCount(PRESET_FLIERS);
+    await expect(page.getByTestId('templates-builtin').getByRole('listitem')).toHaveCount(BUILT_IN_TEMPLATES);
     await expect(page.getByTestId('template-builtin-use-1')).toBeFocused();
 
     await page.getByTestId('template-builtin-use-2').click();

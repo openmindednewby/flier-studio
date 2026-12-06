@@ -93,7 +93,7 @@ const autosave = new DraftAutosave(draftStore, {
 const templates = templatesSection({
   add: (flier) => { state.fliers.push(cloneFlier(flier)); select(state.fliers.length - 1); return state.fliers.length; },
   current: () => ({ flier: state.fliers[state.selected], thumb: thumbOf(state.canvases[state.selected]) }),
-  status: (message) => { status.textContent = message; },
+  assets, status: (message) => { status.textContent = message; },
 });
 
 const rail = sectionRail({ [PanelKey.All]: allFliers.card, [PanelKey.Form]: formBox, [PanelKey.Drafts]: drafts.card, [PanelKey.Templates]: templates, [PanelKey.Ai]: promptBox, [PanelKey.Configs]: configBox }, previewGrid);
@@ -112,7 +112,7 @@ function refreshPreviews(): void {
   previewGrid.dataset.render = 'pending';
   timer = window.setTimeout(async () => {
     const book = await assets.forDocs(docs);
-    const canvases = current() ? await renderPreviews(previewGrid, docs, book, { selected: state.selected, select: pick, enlarge, edit: editSection, remove: removeFlier, current }) : null;
+    const canvases = current() ? await renderPreviews(previewGrid, docs, book, { selected: state.selected, select: pick, enlarge, edit: editSection, remove: removeFlier, current, videos: state.fliers.map((f) => f.video) }) : null;
     if (canvases === null) return;
     state.canvases = canvases;
     mini.update(state.canvases[state.selected], state.selected, docs.length);

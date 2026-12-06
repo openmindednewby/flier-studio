@@ -103,3 +103,9 @@ dialog.confirm p { margin: 0 0 16px; }
 .free-line-tools { display: flex; gap: 6px; flex: 0 0 auto; }
 .free-line-tools .icon-button { min-width: 44px; min-height: 44px; }
 .add-line { align-self: flex-start; min-height: 44px; }
+.drafts li.template-row { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; padding: 8px 10px 8px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-elevated); }
+.template-row > .draft-main { grid-column: 2 / -1; }
+.template-row > img, .template-row > .template-gap { width: 52px; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); }
+.template-row .draft-name { font-size: 0.95rem; }
+.template-row > button.primary { min-width: 4.5em; }
+.templates-heading { margin: 18px 0 8px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }

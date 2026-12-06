@@ -10,10 +10,11 @@ import { builtInRow, mineRow } from './templateRow';
 export interface TemplatesPanel {
   readonly card: HTMLElement;
   show(mine: readonly Template[]): void;
+  thumb(index: number, src: string): void;
 }
 
 function saveRow(actions: TemplatesActions): HTMLElement {
-  const name = el('input', { type: 'text', 'data-testid': 'templates-save-name', 'aria-label': FM('templates.saveName'), 'aria-description': FM('templates.saveHint'), placeholder: FM('templates.saveHint') });
+  const name = el('input', { type: 'text', 'data-testid': 'templates-save-name', 'aria-label': FM('templates.saveName'), 'aria-description': FM('templates.saveHint'), placeholder: FM('templates.saveName') });
   const save = textButton(FM('templates.save'), 'templates-save', () => { actions.save(name.value); name.value = ''; });
   save.setAttribute('aria-label', FM('templates.saveLabel'));
   submitOnEnter(name, () => save.click());
@@ -34,12 +35,16 @@ export function templatesPanel(builtIns: readonly BuiltInTemplate[], actions: Te
   const mineList = el('ul', { class: 'drafts', 'data-testid': 'templates-mine' });
   const empty = el('p', { class: 'muted', 'data-testid': 'templates-empty', text: FM('templates.none') });
   const card = foldableCard('templates-panel', FM('templates.heading'), [
-    el('h3', { text: FM('templates.builtIn') }), builtList,
-    el('h3', { text: FM('templates.mine') }), saveRow(actions), createRow(actions), mineList, empty,
+    el('h3', { class: 'templates-heading', text: FM('templates.builtIn') }), builtList,
+    el('h3', { class: 'templates-heading', text: FM('templates.mine') }), saveRow(actions), createRow(actions), mineList, empty,
   ]);
   const show = (mine: readonly Template[]): void => {
     mineList.replaceChildren(...mine.map((t, i) => mineRow(t, String(i + 1), actions)));
     empty.hidden = mine.length > 0;
   };
-  return { card, show };
+  const thumb = (index: number, src: string): void => {
+    const img = builtList.querySelectorAll('img')[index] as HTMLImageElement | undefined;
+    if (img !== undefined) img.src = src;
+  };
+  return { card, show, thumb };
 }

@@ -24,6 +24,7 @@ export function withDocs(fliers: readonly ThemedFlier[], docs: readonly FlierDoc
     const was = fliers[i] as ThemedFlier | undefined;
     const next: ThemedFlier = { themeId: was?.themeId ?? ThemeId.KizombaClassic, ...splitDoc(doc) };
     if (was?.kept !== undefined) next.kept = JSON.parse(JSON.stringify(was.kept)) as ThemedFlier['kept'];
+    if (was?.video !== undefined) next.video = was.video;
     return next;
   });
 }

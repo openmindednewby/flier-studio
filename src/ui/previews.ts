@@ -7,10 +7,24 @@ import { amountBoxes } from './amountBoxes';
 import { afterRender, rememberBoxes } from './textOutline';
 import { recordingCanvas } from './textRuns';
 import { fieldUnder, rememberHitBoxes, trackSections } from './posterSections';
+import { playOn, recordLoop } from '../video/videoFlier';
 
 export async function downloadCanvas(canvas: HTMLCanvasElement, doc: FlierDoc, index: number, fonts: FontLoader = document.fonts): Promise<void> {
   await fontsReady(fonts);
   downloadBlob(exportPng(canvas), `flier-${String(index + 1)}-${doc.format}.png`);
+}
+
+function videoButton(canvas: HTMLCanvasElement, n: string): HTMLButtonElement {
+  const label = FM('previews.downloadVideo');
+  const node = textButton(label, `download-video-${n}`, () => {
+    node.disabled = true;
+    node.textContent = FM('previews.recording');
+    void recordLoop(canvas).then(({ blob, ext }) => downloadBlob(blob, `flier-${n}-video.${ext}`)).finally(() => {
+      node.disabled = false;
+      node.textContent = label;
+    });
+  }, 'primary');
+  return node;
 }
 
 function draw(doc: FlierDoc, assets: PosterAssets, canvas: HTMLCanvasElement): string | null {
@@ -77,7 +91,8 @@ export function previewCaption([i, count]: [number, number], view: PreviewView, 
   const remove = textButton(FM('previews.delete'), `delete-${n}`, () => view.remove?.(i));
   remove.setAttribute('aria-label', FM('previews.deleteLabel', n));
   remove.disabled = count < 2;
-  return el('figcaption', { class: 'row' }, [edit, button('previews.download', `download-${n}`, download), remove]);
+  const video = view.videos?.[i] === undefined ? [] : [videoButton(view.canvases?.[i] ?? el('canvas'), n)];
+  return el('figcaption', { class: 'row' }, [edit, ...video, button('previews.download', `download-${n}`, download), remove]);
 }
 
 export interface PreviewView {
@@ -89,6 +104,8 @@ export interface PreviewView {
   fonts?: FontLoader;
   pause?: () => Promise<void>;
   current?: () => boolean;
+  videos?: readonly (string | undefined)[];
+  canvases?: readonly HTMLCanvasElement[];
 }
 
 /** One live canvas per flier with edit and PNG download; the canvases in order, or null if a newer render took over. */
@@ -104,6 +121,7 @@ export async function renderPreviews(container: HTMLElement, docs: readonly Flie
     errors.push(draw(doc, assets, canvases[i]));
   }
   if (!current()) return null;
+  const shown: PreviewView = { ...view, canvases };
   const figures = docs.map((doc, i) => {
     const canvas = canvases[i];
     const error = errors[i];
@@ -111,10 +129,11 @@ export async function renderPreviews(container: HTMLElement, docs: readonly Flie
     const trim = el('div', { class: 'trim', role: 'button', tabindex: '0', 'aria-pressed': String(i === selected), 'aria-label': FM('previews.flier', n, doc.blocks.title) }, [canvas]);
     return el('figure', { class: i === selected ? 'selected' : '', 'data-testid': `preview-${n}` }, [
       error === null ? selectable(trim, i, view) : problem(doc, error),
-      previewCaption([i, docs.length], view, () => void downloadCanvas(canvas, doc, i)),
+      previewCaption([i, docs.length], shown, () => void downloadCanvas(canvas, doc, i)),
     ]);
   });
   container.replaceChildren(...figures);
+  docs.forEach((doc, i) => { const url = view.videos?.[i]; if (url !== undefined && errors[i] === null) playOn(canvases[i], doc, assets, url); });
   afterRender();
   return canvases;
 }

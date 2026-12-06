@@ -21,10 +21,10 @@ function thumbOrGap(template: { readonly name: string; readonly thumb?: string }
   return template.thumb === undefined || template.thumb === '' ? el('span', { class: 'template-gap' }) : el('img', { src: template.thumb, alt: FM('templates.thumb', template.name), width: String(THUMB_WIDTH) });
 }
 
-/** One built-in template: its name and Use. */
+/** One built-in template: its thumbnail, drawn once the panel has rendered it, its name and Use. */
 export function builtInRow(template: BuiltInTemplate, n: string, actions: TemplatesActions): HTMLLIElement {
-  return el('li', { 'data-testid': `template-builtin-${n}` }, [
-    thumbOrGap(template),
+  return el('li', { class: 'template-row', 'data-testid': `template-builtin-${n}` }, [
+    el('img', { class: 'template-thumb', alt: FM('templates.thumb', template.name), 'data-testid': `template-builtin-thumb-${n}` }),
     el('span', { class: 'draft-name', 'data-testid': `template-builtin-name-${n}`, text: template.name }),
     useButton(template.name, `template-builtin-use-${n}`, () => actions.use(template.name, template.flier)),
   ]);
@@ -61,7 +61,7 @@ export function mineRow(template: Template, n: string, actions: TemplatesActions
   const title = el('span', { class: 'draft-name', 'data-testid': `template-name-${n}`, text: template.name });
   const rename = labelled(textButton(FM('templates.rename'), `template-rename-${n}`, () => renameInPlace(title, template, n, actions)), FM('templates.renameLabel', template.name));
   const remove = labelled(textButton(FM('templates.delete'), `template-delete-${n}`, () => askDelete(template, actions), 'danger'), FM('templates.deleteLabel', template.name));
-  return el('li', { 'data-testid': `template-row-${n}` }, [
+  return el('li', { class: 'template-row', 'data-testid': `template-row-${n}` }, [
     thumbOrGap(template),
     el('div', { class: 'draft-main' }, [
       el('span', { class: 'draft-when' }, [title]),

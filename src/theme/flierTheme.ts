@@ -13,6 +13,7 @@ export interface ThemedFlier {
   content: FlierContent;
   style: FlierStyle;
   kept?: Record<string, FlierStyle | undefined>;
+  video?: string;
 }
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FM } from '../i18n/fm';
 import { kizombaPreset } from '../presets/kizomba';
 import { toThemed } from '../theme/flierTheme';
-import { blankFlier, builtInTemplates, defaultTemplateName } from './builtInTemplates';
+import { DANCE_VIDEO_URL, blankFlier, builtInTemplates, defaultTemplateName, videoFlier } from './builtInTemplates';
 import { templateActions, type TemplatesHost } from './templateActions';
 import { TemplateStore } from './templateStore';
 
@@ -16,10 +16,21 @@ function host(added = 5): TemplatesHost & { status: ReturnType<typeof vi.fn>; ad
 }
 
 describe('builtInTemplates', () => {
-  it('with the Kizomba preset, returns 4 one-flier templates with distinct names', () => {
+  it('with the Kizomba preset, returns the 4 preset fliers and the dance-video flier with distinct names', () => {
     const templates = builtInTemplates();
 
-    expect([templates.length, new Set(templates.map((t) => t.name)).size]).toEqual([4, 4]);
+    expect([templates.length, new Set(templates.map((t) => t.name)).size, templates[4].flier.video]).toEqual([5, 5, DANCE_VIDEO_URL]);
+  });
+});
+
+describe('videoFlier', () => {
+  it('keeps the first preset flier details, moves it to Saturday 13 December on the night palette without the cut-out picture', () => {
+    const [preset] = kizombaPreset();
+
+    const video = videoFlier();
+
+    expect([video.content.blocks.script, video.content.blocks.venue, video.content.blocks.prices, video.style.palette, video.style.picture])
+      .toEqual(['Saturday 13 December', preset.blocks.venue, preset.blocks.prices, 'night', undefined]);
   });
 });
 

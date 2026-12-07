@@ -2,7 +2,7 @@ import { EncoderPath, encoderPath } from './EncoderPath';
 import { canEncodeH264, mp4Sink } from './mp4Sink';
 import { recorderType } from './recorderType';
 import { loopOf, type Loop } from './videoFlier';
-import { progressOf } from './videoLength';
+import { START_CLOCK, advance, playedMs, progressOf } from './videoLength';
 import type { VideoFormat } from './VideoFormat';
 
 const BITS_PER_SECOND = 16_000_000;
@@ -20,16 +20,15 @@ export interface RecordChoice {
 
 type OnProgress = (done: number) => void;
 
-/** Plays the loop from the start, calling `frame` per painted frame until `seconds` pass; the clip loops. */
+/** Plays the loop from the start, calling `frame` per painted frame until `seconds` of clip have played. */
 export function drive(loop: Loop, seconds: number, onProgress: OnProgress, frame: (elapsedMs: number) => void): Promise<void> {
   loop.video.pause();
   loop.video.currentTime = 0;
   return new Promise<void>((resolve, reject) => {
-    const clock = { start: -1 };
+    let clock = START_CLOCK;
     loop.onFrame = (): void => {
-      const now = performance.now();
-      if (clock.start < 0) clock.start = now;
-      const elapsed = now - clock.start;
+      clock = advance(clock, loop.video.currentTime, loop.video.duration);
+      const elapsed = playedMs(clock);
       const { done, finished } = progressOf(elapsed, seconds);
       onProgress(done);
       if (!finished) { frame(elapsed); return; }

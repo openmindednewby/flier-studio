@@ -1,4 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
+import { DEFAULT_LOOK } from '../video/videoLook';
 import { describe, expect, it, vi } from 'vitest';
 import { FM } from '../i18n/fm';
 import { kizombaPreset } from '../presets/kizomba';
@@ -29,7 +30,7 @@ describe('videoFlier', () => {
     const video = videoFlier();
 
     expect([video.content.blocks.script, video.content.blocks.venue, video.content.blocks.schedule?.[0].time, video.content.lineStyles?.footer, video.style.layout, video.style.picture, video.videoLook])
-      .toEqual(['Saturday 13 December', ['Bailemos', 'Dance School'], '18:00 - 19:00', VIDEO_TEMPLATE.content.lineStyles.footer, 'picture-right', undefined, VIDEO_TEMPLATE.videoLook]);
+      .toEqual(['Saturday 13 December', ['Bailemos', 'Dance School'], '18:00 - 19:00', VIDEO_TEMPLATE.content.lineStyles.footer, 'picture-right', undefined, { ...DEFAULT_LOOK, ...VIDEO_TEMPLATE.videoLook }]);
   });
 
   it('with the smallest flier text at the 0.22 preview scale, casts a shadow at least 1 px below and 3 px wide so it shows over the video', () => {

@@ -1,6 +1,8 @@
 import { FM } from '../i18n/fm';
 import type { ThemedFlier } from '../theme/flierTheme';
 import { DEFAULT_LOOK, FADE_RANGE, TINT_SWATCHES, type VideoLook } from '../video/videoLook';
+import { VIDEO_SECONDS } from '../video/videoLength';
+import { VIDEO_FORMATS, videoFormatOf } from '../video/VideoFormat';
 import { foldToggle } from './collapsible';
 import { el } from './dom';
 import { sizeControl } from './sizeControl';
@@ -39,12 +41,38 @@ function monoRow(look: VideoLook, set: (mono: boolean) => void): HTMLElement {
   return el('label', { class: 'check-row' }, [box, el('span', { text: FM('video.mono') })]);
 }
 
-/** Adds the Video group (tint, fade, black and white) to the flier form when the selected flier has a video. */
+interface Choice {
+  readonly name: string;
+  readonly testId: string;
+  readonly options: readonly (readonly [string, string])[];
+  readonly value: string;
+  readonly set: (value: string) => void;
+}
+
+function choiceRow(choice: Choice): HTMLElement {
+  const pick = el('select', { 'data-testid': choice.testId, 'aria-label': choice.name, 'aria-description': FM('hint.field', choice.name) });
+  pick.append(...choice.options.map(([value, text]) => el('option', { value, text })));
+  pick.value = choice.value;
+  pick.addEventListener('input', (e) => e.stopPropagation());
+  pick.addEventListener('change', (e) => { e.stopPropagation(); choice.set(pick.value); });
+  return el('label', { class: 'video-setting' }, [el('span', { text: choice.name }), pick]);
+}
+
+function downloadRows(look: VideoLook, update: (part: Partial<VideoLook>) => void): HTMLElement[] {
+  const lengths = VIDEO_SECONDS.map((s) => [String(s), FM('video.seconds', String(s))] as const);
+  const formats = VIDEO_FORMATS.map((f) => [f, FM(`video.formats.${f}`)] as const);
+  return [
+    choiceRow({ name: FM('video.length'), testId: 'video-length', options: lengths, value: String(look.seconds), set: (v) => update({ seconds: Number(v) }) }),
+    choiceRow({ name: FM('video.format'), testId: 'video-format', options: formats, value: look.format, set: (v) => update({ format: videoFormatOf(v) }) }),
+  ];
+}
+
+/** Adds the Video group (tint, fade, black and white, length, format) to the form when the flier has a video. */
 export function appendVideoGroup(form: HTMLElement, flier: ThemedFlier | undefined, change: (look: VideoLook) => void): void {
   if (flier?.video === undefined) return;
   const look = { ...DEFAULT_LOOK, ...flier.videoLook };
   const update = (part: Partial<VideoLook>): void => change({ ...look, ...part });
-  const body = el('div', { class: 'fold-body video-body' }, [tintRow(look, (tint) => update({ tint })), fadeRow(look, (fade) => update({ fade })), monoRow(look, (mono) => update({ mono }))]);
+  const body = el('div', { class: 'fold-body video-body' }, [tintRow(look, (tint) => update({ tint })), fadeRow(look, (fade) => update({ fade })), monoRow(look, (mono) => update({ mono })), ...downloadRows(look, update)]);
   const toggle = foldToggle(body, { id: 'group-video', title: FM('video.heading'), testId: 'group-toggle-video', className: 'group-toggle' });
   const group = el('div', { class: 'group', role: 'group', 'aria-labelledby': 'form-group-video', 'data-testid': 'form-group-video' }, [el('h3', { id: 'form-group-video' }, [toggle]), body]);
   const formBody = form.querySelector('.fold-body');

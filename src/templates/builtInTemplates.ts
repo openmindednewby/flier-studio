@@ -4,7 +4,7 @@ import { DEFAULT_SHADOW } from '../form/textShadow';
 import { kizombaPreset } from '../presets/kizomba';
 import { ThemeId } from '../theme/ThemeId';
 import { toThemed, type FlierContent, type FlierStyle, type ThemedFlier } from '../theme/flierTheme';
-import type { VideoLook } from '../video/videoLook';
+import { DEFAULT_LOOK, type VideoLook } from '../video/videoLook';
 import VIDEO_TEMPLATE from './videoTemplate.json';
 
 export interface BuiltInTemplate {
@@ -19,9 +19,9 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 /** The owner's Saturday 13 December video flier: their text, sizes and tint, with a dark shadow over the class dancing. */
 export function videoFlier(): ThemedFlier {
-  const { content, style, videoLook } = clone(VIDEO_TEMPLATE) as { content: FlierContent; style: FlierStyle; videoLook: VideoLook };
+  const { content, style, videoLook } = clone(VIDEO_TEMPLATE) as { content: FlierContent; style: FlierStyle; videoLook: Partial<VideoLook> };
   const blocks = { ...content.blocks, script: FM('templates.videoDate') };
-  return { themeId: ThemeId.KizombaClassic, content: { ...content, blocks, textShadow: DEFAULT_SHADOW }, style, video: DANCE_VIDEO_URL, videoLook };
+  return { themeId: ThemeId.KizombaClassic, content: { ...content, blocks, textShadow: DEFAULT_SHADOW }, style, video: DANCE_VIDEO_URL, videoLook: { ...DEFAULT_LOOK, ...videoLook } };
 }
 
 /** The 4 Kizomba preset fliers and the dance-video flier, one built-in template each. */

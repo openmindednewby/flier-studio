@@ -1,15 +1,12 @@
 import { render, type FlierDoc, type PosterAssets, type PosterCanvas, type PosterContext } from '@dloizides/poster-render';
-import { recorderType } from './recorderType';
 import { DEFAULT_LOOK, type VideoLook, type VideoSource } from './videoLook';
 
-const BITS_PER_SECOND = 16_000_000;
-const MS_PER_SECOND = 1000;
 const DARKEN = 0.3;
 const BYTE = 255;
 const HEX = 16;
 const EDGE_STOPS: readonly (readonly [number, number])[] = [[0, 0.35], [0.3, 0], [0.62, 0.05], [1, 0.4]];
 
-interface Loop {
+export interface Loop {
   readonly video: HTMLVideoElement;
   readonly paint: () => void;
   onFrame?: () => void;
@@ -113,25 +110,5 @@ export function playOn(canvas: HTMLCanvasElement, doc: FlierDoc, assets: PosterA
   void video.play().catch(() => undefined);
 }
 
-/** Records one loop of the video flier on `canvas`, one recorded frame per video frame, reporting the share done. */
-export async function recordLoop(canvas: HTMLCanvasElement, onProgress: (done: number) => void = () => undefined): Promise<{ blob: Blob; ext: string }> {
-  const loop = loops.get(canvas);
-  if (loop === undefined) throw new Error('no video on this flier');
-  const { mimeType, ext } = recorderType();
-  const stream = canvas.captureStream(0);
-  const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[];
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: BITS_PER_SECOND });
-  const parts: Blob[] = [];
-  recorder.addEventListener('dataavailable', (e) => parts.push(e.data));
-  const stopped = new Promise<void>((resolve) => { recorder.addEventListener('stop', () => resolve(), { once: true }); });
-  loop.video.pause();
-  loop.video.currentTime = 0;
-  loop.onFrame = (): void => { track.requestFrame(); onProgress(loop.video.currentTime / loop.video.duration); };
-  recorder.start();
-  await loop.video.play();
-  await new Promise<void>((resolve) => { setTimeout(resolve, loop.video.duration * MS_PER_SECOND); });
-  recorder.stop();
-  loop.onFrame = undefined;
-  await stopped;
-  return { blob: new Blob(parts, { type: mimeType.split(';')[0] }), ext };
-}
+/** The playing video loop on `canvas`, or undefined when that canvas shows no video. */
+export const loopOf = (canvas: HTMLCanvasElement): Loop | undefined => loops.get(canvas);

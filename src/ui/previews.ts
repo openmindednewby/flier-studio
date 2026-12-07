@@ -7,8 +7,9 @@ import { amountBoxes } from './amountBoxes';
 import { afterRender, rememberBoxes } from './textOutline';
 import { recordingCanvas } from './textRuns';
 import { fieldUnder, rememberHitBoxes, trackSections } from './posterSections';
-import { playOn, recordLoop } from '../video/videoFlier';
-import type { VideoSource } from '../video/videoLook';
+import { playOn } from '../video/videoFlier';
+import { recordVideo } from '../video/recordVideo';
+import type { VideoLook, VideoSource } from '../video/videoLook';
 
 const PERCENT = 100;
 
@@ -17,13 +18,13 @@ export async function downloadCanvas(canvas: HTMLCanvasElement, doc: FlierDoc, i
   downloadBlob(exportPng(canvas), `flier-${String(index + 1)}-${doc.format}.png`);
 }
 
-function videoButton(canvas: HTMLCanvasElement, n: string): HTMLButtonElement {
+function videoButton(canvas: HTMLCanvasElement, n: string, look: VideoLook): HTMLButtonElement {
   const label = FM('previews.downloadVideo');
   const node = textButton(label, `download-video-${n}`, () => {
     node.disabled = true;
     node.textContent = FM('previews.recording');
     const progress = (done: number): void => { node.textContent = FM('previews.recordingPct', String(Math.min(PERCENT, Math.round(done * PERCENT)))); };
-    void recordLoop(canvas, progress).then(({ blob, ext }) => {
+    void recordVideo(canvas, { seconds: look.seconds, format: look.format }, progress).then(({ blob, ext }) => {
       downloadBlob(blob, `flier-${n}-video.${ext}`);
       node.textContent = label;
     }, () => { node.textContent = FM('previews.recordFailed'); }).finally(() => { node.disabled = false; });
@@ -95,7 +96,8 @@ export function previewCaption([i, count]: [number, number], view: PreviewView, 
   const remove = textButton(FM('previews.delete'), `delete-${n}`, () => view.remove?.(i));
   remove.setAttribute('aria-label', FM('previews.deleteLabel', n));
   remove.disabled = count < 2;
-  const video = view.videos?.[i] === undefined ? [] : [videoButton(view.canvases?.[i] ?? el('canvas'), n)];
+  const source = view.videos?.[i];
+  const video = source === undefined ? [] : [videoButton(view.canvases?.[i] ?? el('canvas'), n, source.look)];
   return el('figcaption', { class: 'row' }, [edit, ...video, button('previews.download', `download-${n}`, download), remove]);
 }
 

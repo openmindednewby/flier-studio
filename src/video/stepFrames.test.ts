@@ -3,14 +3,14 @@ import { FRAME_RATE } from './mp4Sink';
 import { SEEK_TIMEOUT_MS, frameTimes, stepFrames } from './stepFrames';
 import type { Loop } from './videoFlier';
 
-function fakeLoop(duration: number, seeks = true): Loop {
+function fakeLoop(duration: number, seeks = true, paused = false): Loop {
   const video = new EventTarget() as HTMLVideoElement;
   let time = 0;
   Object.defineProperty(video, 'currentTime', {
     get: () => time,
     set: (next: number) => { time = next; if (seeks) queueMicrotask(() => video.dispatchEvent(new Event('seeked'))); },
   });
-  Object.assign(video, { duration, paused: false, pause: vi.fn(), play: vi.fn(() => Promise.resolve()) });
+  Object.assign(video, { duration, paused, pause: vi.fn(), play: vi.fn(() => Promise.resolve()) });
   return { video, paint: vi.fn() };
 }
 
@@ -45,5 +45,14 @@ describe('stepFrames', () => {
     await vi.advanceTimersByTimeAsync(SEEK_TIMEOUT_MS);
     await settled;
     expect({ added: add.mock.calls.length, resumed: vi.mocked(loop.video.play).mock.calls.length }).toEqual({ added: 0, resumed: 1 });
+  });
+
+  it('with a paused video, records every frame and does not resume playback', async () => {
+    const loop = fakeLoop(1, true, true);
+    const add = vi.fn(async () => { await Promise.resolve(); });
+
+    await stepFrames(loop, 1, { add }, vi.fn());
+
+    expect({ frames: add.mock.calls.length, resumed: vi.mocked(loop.video.play).mock.calls.length }).toEqual({ frames: FRAME_RATE, resumed: 0 });
   });
 });

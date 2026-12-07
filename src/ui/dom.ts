@@ -2,6 +2,8 @@ import { FM } from '../i18n/fm';
 
 type Props = Record<string, string | undefined>;
 
+const REVOKE_AFTER_MS = 60_000;
+
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, children: (Node | string)[] = []): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -55,7 +57,9 @@ export function fileButton(labelKey: string, testId: string, accept: string, onF
 
 export function downloadBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
-  const link = el('a', { href: url, download: fileName });
+  const link = el('a', { href: url, download: fileName, hidden: '' });
+  document.body.append(link);
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_AFTER_MS);
 }

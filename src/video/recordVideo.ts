@@ -1,12 +1,12 @@
 import { EncoderPath, encoderPath } from './EncoderPath';
 import { canEncodeH264, mp4Sink } from './mp4Sink';
 import { recorderType } from './recorderType';
+import { stepFrames } from './stepFrames';
 import { loopOf, type Loop } from './videoFlier';
 import { START_CLOCK, advance, playedMs, progressOf } from './videoLength';
 import type { VideoFormat } from './VideoFormat';
 
 const BITS_PER_SECOND = 16_000_000;
-const MS_PER_SECOND = 1000;
 
 export interface Recorded {
   readonly blob: Blob;
@@ -56,13 +56,7 @@ async function viaRecorder(loop: Loop, canvas: HTMLCanvasElement, choice: Record
 
 async function viaWebCodecs(loop: Loop, canvas: HTMLCanvasElement, seconds: number, onProgress: OnProgress): Promise<Recorded> {
   const sink = await mp4Sink(canvas);
-  const queue = { busy: false, all: [] as Promise<void>[] };
-  await drive(loop, seconds, onProgress, (elapsed) => {
-    if (queue.busy) return;
-    queue.busy = true;
-    queue.all.push(sink.add(elapsed / MS_PER_SECOND).finally(() => { queue.busy = false; }));
-  });
-  await Promise.all(queue.all);
+  await stepFrames(loop, seconds, sink, onProgress);
   return { blob: await sink.finish(), ext: 'mp4' };
 }
 

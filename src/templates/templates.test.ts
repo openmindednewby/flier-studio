@@ -1,10 +1,10 @@
-import { PALETTES, PaletteId } from '@dloizides/poster-render';
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 import { FM } from '../i18n/fm';
 import { kizombaPreset } from '../presets/kizomba';
 import { toThemed } from '../theme/flierTheme';
 import { DANCE_VIDEO_URL, blankFlier, builtInTemplates, defaultTemplateName, videoFlier } from './builtInTemplates';
+import VIDEO_TEMPLATE from './videoTemplate.json';
 import { templateActions, type TemplatesHost } from './templateActions';
 import { TemplateStore } from './templateStore';
 
@@ -25,19 +25,21 @@ describe('builtInTemplates', () => {
 });
 
 describe('videoFlier', () => {
-  it('keeps the first preset flier details, moves it to Saturday 13 December on the night palette without the cut-out picture', () => {
-    const [preset] = kizombaPreset();
-
+  it('with the owner video flier of 2026-12-07, ships its text, line sizes, layout and tint without a cut-out picture', () => {
     const video = videoFlier();
 
-    expect([video.content.blocks.script, video.content.blocks.venue, video.content.blocks.prices, video.style.palette, video.style.picture])
-      .toEqual(['Saturday 13 December', preset.blocks.venue, preset.blocks.prices, 'night', undefined]);
+    expect([video.content.blocks.script, video.content.blocks.venue, video.content.blocks.schedule?.[0].time, video.content.lineStyles?.footer, video.style.layout, video.style.picture, video.videoLook])
+      .toEqual(['Saturday 13 December', ['Bailemos', 'Dance School'], '18:00 - 19:00', VIDEO_TEMPLATE.content.lineStyles.footer, 'picture-right', undefined, VIDEO_TEMPLATE.videoLook]);
   });
 
-  it('ships a near-black shadow at 60% opacity, 0.15 em blur, 0.04 em below the text so it reads over the video', () => {
-    const video = videoFlier();
+  it('with the smallest flier text at the 0.22 preview scale, casts a shadow at least 1 px below and 3 px wide so it shows over the video', () => {
+    const shadow = videoFlier().content.textShadow;
+    const textPx = 40;
+    const previewScale = 235 / 1080;
 
-    expect(video.content.textShadow).toEqual({ color: PALETTES[PaletteId.Night].background, opacity: 0.6, blur: 0.15, offsetX: 0, offsetY: 0.04 });
+    const shown = { offset: (shadow?.offsetY ?? 0) * textPx * previewScale, blur: (shadow?.blur ?? 0) * textPx * previewScale, opacity: shadow?.opacity ?? 0 };
+
+    expect([shown.offset >= 1, shown.blur >= 3, shown.opacity >= 0.85]).toEqual([true, true, true]);
   });
 });
 

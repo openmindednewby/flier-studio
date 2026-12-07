@@ -1,4 +1,5 @@
 import { render, type FlierDoc, type PosterAssets, type PosterCanvas, type PosterContext } from '@dloizides/poster-render';
+import { recorderType } from './recorderType';
 import { DEFAULT_LOOK, type VideoLook, type VideoSource } from './videoLook';
 
 const BITS_PER_SECOND = 16_000_000;
@@ -7,9 +8,6 @@ const DARKEN = 0.3;
 const BYTE = 255;
 const HEX = 16;
 const EDGE_STOPS: readonly (readonly [number, number])[] = [[0, 0.35], [0.3, 0], [0.62, 0.05], [1, 0.4]];
-const MP4 = 'video/mp4;codecs=avc1.640028';
-const MP4_BASE = 'video/mp4;codecs=avc1';
-const WEBM = 'video/webm;codecs=vp9';
 
 interface Loop {
   readonly video: HTMLVideoElement;
@@ -115,15 +113,11 @@ export function playOn(canvas: HTMLCanvasElement, doc: FlierDoc, assets: PosterA
   void video.play().catch(() => undefined);
 }
 
-function recorderType(): string {
-  return [MP4, MP4_BASE, WEBM].find((type) => MediaRecorder.isTypeSupported(type)) ?? WEBM;
-}
-
-/** Records one loop of the video flier on `canvas`, one recorded frame per video frame; MP4 where possible, else WebM. */
-export async function recordLoop(canvas: HTMLCanvasElement): Promise<{ blob: Blob; ext: string }> {
+/** Records one loop of the video flier on `canvas`, one recorded frame per video frame, reporting the share done. */
+export async function recordLoop(canvas: HTMLCanvasElement, onProgress: (done: number) => void = () => undefined): Promise<{ blob: Blob; ext: string }> {
   const loop = loops.get(canvas);
   if (loop === undefined) throw new Error('no video on this flier');
-  const mimeType = recorderType();
+  const { mimeType, ext } = recorderType();
   const stream = canvas.captureStream(0);
   const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[];
   const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: BITS_PER_SECOND });
@@ -132,12 +126,12 @@ export async function recordLoop(canvas: HTMLCanvasElement): Promise<{ blob: Blo
   const stopped = new Promise<void>((resolve) => { recorder.addEventListener('stop', () => resolve(), { once: true }); });
   loop.video.pause();
   loop.video.currentTime = 0;
-  loop.onFrame = (): void => track.requestFrame();
+  loop.onFrame = (): void => { track.requestFrame(); onProgress(loop.video.currentTime / loop.video.duration); };
   recorder.start();
   await loop.video.play();
   await new Promise<void>((resolve) => { setTimeout(resolve, loop.video.duration * MS_PER_SECOND); });
   recorder.stop();
   loop.onFrame = undefined;
   await stopped;
-  return { blob: new Blob(parts, { type: mimeType.split(';')[0] }), ext: mimeType.startsWith('video/mp4') ? 'mp4' : 'webm' };
+  return { blob: new Blob(parts, { type: mimeType.split(';')[0] }), ext };
 }

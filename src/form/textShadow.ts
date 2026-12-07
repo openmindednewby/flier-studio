@@ -1,8 +1,8 @@
 import { PALETTES, PaletteId, type FlierDoc, type LineStyle, type TextShadow } from '@dloizides/poster-render';
 import { ShadowMode } from './ShadowMode';
 
-/** The shadow a text gets when first switched on: the night palette's near-black, soft, just below the letters. */
-export const DEFAULT_SHADOW: TextShadow = { color: PALETTES[PaletteId.Night].background, opacity: 0.6, blur: 0.15, offsetX: 0, offsetY: 0.04 };
+/** The shadow a text gets when first switched on: the night near-black, dense and wide enough to show in the preview. */
+export const DEFAULT_SHADOW: TextShadow = { color: PALETTES[PaletteId.Night].background, opacity: 0.85, blur: 0.35, offsetX: 0, offsetY: 0.12 };
 
 /** The doc with `shadow` as its flier-wide text shadow; undefined removes it. */
 export function withFlierShadow(doc: FlierDoc, shadow: TextShadow | undefined): FlierDoc {

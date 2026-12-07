@@ -10,6 +10,8 @@ import { fieldUnder, rememberHitBoxes, trackSections } from './posterSections';
 import { playOn, recordLoop } from '../video/videoFlier';
 import type { VideoSource } from '../video/videoLook';
 
+const PERCENT = 100;
+
 export async function downloadCanvas(canvas: HTMLCanvasElement, doc: FlierDoc, index: number, fonts: FontLoader = document.fonts): Promise<void> {
   await fontsReady(fonts);
   downloadBlob(exportPng(canvas), `flier-${String(index + 1)}-${doc.format}.png`);
@@ -20,10 +22,11 @@ function videoButton(canvas: HTMLCanvasElement, n: string): HTMLButtonElement {
   const node = textButton(label, `download-video-${n}`, () => {
     node.disabled = true;
     node.textContent = FM('previews.recording');
-    void recordLoop(canvas).then(({ blob, ext }) => downloadBlob(blob, `flier-${n}-video.${ext}`)).finally(() => {
-      node.disabled = false;
+    const progress = (done: number): void => { node.textContent = FM('previews.recordingPct', String(Math.min(PERCENT, Math.round(done * PERCENT)))); };
+    void recordLoop(canvas, progress).then(({ blob, ext }) => {
+      downloadBlob(blob, `flier-${n}-video.${ext}`);
       node.textContent = label;
-    });
+    }, () => { node.textContent = FM('previews.recordFailed'); }).finally(() => { node.disabled = false; });
   }, 'primary');
   return node;
 }

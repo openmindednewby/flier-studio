@@ -1,8 +1,11 @@
-import { LAYOUT_CATALOGUE, PaletteId, type FlierDoc, type LayoutId } from '@dloizides/poster-render';
+import { LAYOUT_CATALOGUE, type FlierDoc, type LayoutId } from '@dloizides/poster-render';
 import { FM } from '../i18n/fm';
 import { DEFAULT_SHADOW } from '../form/textShadow';
 import { kizombaPreset } from '../presets/kizomba';
-import { toThemed, type ThemedFlier } from '../theme/flierTheme';
+import { ThemeId } from '../theme/ThemeId';
+import { toThemed, type FlierContent, type FlierStyle, type ThemedFlier } from '../theme/flierTheme';
+import type { VideoLook } from '../video/videoLook';
+import VIDEO_TEMPLATE from './videoTemplate.json';
 
 export interface BuiltInTemplate {
   readonly key: string;
@@ -12,12 +15,13 @@ export interface BuiltInTemplate {
 
 export const DANCE_VIDEO_URL = '/video/kizomba-mix.mp4';
 
-/** The first Kizomba flier on Saturday 13 December, light text with a dark shadow over a faded video of the class dancing. */
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+/** The owner's Saturday 13 December video flier: their text, sizes and tint, with a dark shadow over the class dancing. */
 export function videoFlier(): ThemedFlier {
-  const [doc] = kizombaPreset();
-  delete doc.picture;
-  const flier = toThemed({ ...doc, palette: PaletteId.Night, textShadow: DEFAULT_SHADOW, blocks: { ...doc.blocks, script: FM('templates.videoDate') } });
-  return { ...flier, video: DANCE_VIDEO_URL };
+  const { content, style, videoLook } = clone(VIDEO_TEMPLATE) as { content: FlierContent; style: FlierStyle; videoLook: VideoLook };
+  const blocks = { ...content.blocks, script: FM('templates.videoDate') };
+  return { themeId: ThemeId.KizombaClassic, content: { ...content, blocks, textShadow: DEFAULT_SHADOW }, style, video: DANCE_VIDEO_URL, videoLook };
 }
 
 /** The 4 Kizomba preset fliers and the dance-video flier, one built-in template each. */

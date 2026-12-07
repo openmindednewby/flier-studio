@@ -12,10 +12,12 @@ function form(): HTMLElement {
 }
 
 describe('videoSourceOf', () => {
-  it('with a video flier and no look saved, returns its url and the default look', () => {
-    const source = videoSourceOf(videoFlier());
+  it('with a flier with a video and no look saved, returns its url and the default look', () => {
+    const { videoLook: _look, ...bare } = videoFlier();
 
-    expect(source).toEqual({ url: videoFlier().video, look: DEFAULT_LOOK });
+    const source = videoSourceOf(bare);
+
+    expect(source).toEqual({ url: bare.video, look: DEFAULT_LOOK });
   });
 
   it('with a flier without video, returns undefined', () => {
@@ -43,7 +45,7 @@ describe('appendVideoGroup', () => {
     appendVideoGroup(box, videoFlier(), change);
     box.querySelector<HTMLButtonElement>('[data-testid=video-tint-wine]')?.click();
 
-    expect([box.querySelector('[data-testid=form-group-video]')?.nextElementSibling?.className, change.mock.calls[0][0]]).toEqual(['row actions', { ...DEFAULT_LOOK, tint: TINT_SWATCHES.wine }]);
+    expect([box.querySelector('[data-testid=form-group-video]')?.nextElementSibling?.className, change.mock.calls[0][0]]).toEqual(['row actions', { ...DEFAULT_LOOK, ...videoFlier().videoLook, tint: TINT_SWATCHES.wine }]);
   });
 
   it('with a flier without video, adds nothing', () => {

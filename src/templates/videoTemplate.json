@@ -1,0 +1,189 @@
+{
+  "content": {
+    "version": 1,
+    "format": "story",
+    "blocks": {
+      "title": "KIZOMBA",
+      "titleBottom": "WORKSHOP",
+      "script": "Saturday 13 December",
+      "venue": [
+        "Bailemos",
+        "Dance School"
+      ],
+      "schedule": [
+        {
+          "label": "Beginners",
+          "time": "18:00 - 19:00"
+        },
+        {
+          "label": "Intermediates",
+          "time": "19:00 - 20:00"
+        }
+      ],
+      "prices": [
+        {
+          "amount": "5€",
+          "label": "per hour"
+        },
+        {
+          "amount": "10€",
+          "label": "Party pass"
+        }
+      ],
+      "includes": {
+        "heading": "Party pass includes",
+        "items": [
+          "Salsa & Bachata room",
+          "Kizomba dedicated room",
+          "2 drinks"
+        ]
+      },
+      "footer": "Classes by Jimmy & Ismini"
+    },
+    "lineStyles": {
+      "script": {
+        "sizeScale": 1.15,
+        "weight": 700
+      },
+      "venue.0": {
+        "sizeScale": 1.35,
+        "widthScale": 1.2
+      },
+      "venue.1": {
+        "sizeScale": 1.35,
+        "widthScale": 1.2
+      },
+      "venue.2": {
+        "sizeScale": 1.35,
+        "widthScale": 1.2
+      },
+      "schedule.0.label": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.0.time": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.1.label": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.1.time": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.2.label": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.2.time": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.3.label": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.3.time": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.4.label": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.4.time": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.5.label": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "schedule.5.time": {
+        "sizeScale": 1.2,
+        "widthScale": 1.2
+      },
+      "includes.heading": {
+        "sizeScale": 1.9,
+        "widthScale": 1.15
+      },
+      "includes.items.0": {
+        "sizeScale": 1.8,
+        "widthScale": 1.05
+      },
+      "includes.items.1": {
+        "sizeScale": 1.8,
+        "widthScale": 1.05
+      },
+      "includes.items.2": {
+        "sizeScale": 1.8,
+        "widthScale": 1.05
+      },
+      "includes.items.3": {
+        "sizeScale": 1.8,
+        "widthScale": 1.05
+      },
+      "includes.items.4": {
+        "sizeScale": 1.8,
+        "widthScale": 1.05
+      },
+      "includes.items.5": {
+        "sizeScale": 1.8,
+        "widthScale": 1.05
+      },
+      "footer": {
+        "sizeScale": 1.45,
+        "widthScale": 1.35,
+        "color": "#e3d2ba"
+      },
+      "prices.0.amount": {
+        "widthScale": 1.35,
+        "sizeScale": 1.1
+      },
+      "prices.0.label": {
+        "widthScale": 1.35,
+        "sizeScale": 1.1
+      },
+      "prices.1.amount": {
+        "widthScale": 1.35,
+        "sizeScale": 1.1
+      },
+      "prices.1.label": {
+        "widthScale": 1.35,
+        "sizeScale": 1.1
+      },
+      "prices.2.amount": {
+        "widthScale": 1.35,
+        "sizeScale": 1.1
+      },
+      "prices.2.label": {
+        "widthScale": 1.35,
+        "sizeScale": 1.1
+      },
+      "prices.3.amount": {
+        "widthScale": 1.35,
+        "sizeScale": 1.1
+      },
+      "prices.3.label": {
+        "widthScale": 1.35,
+        "sizeScale": 1.1
+      }
+    }
+  },
+  "style": {
+    "palette": "night",
+    "fonts": "classic",
+    "background": "solid",
+    "logo": {
+      "imageId": "logo"
+    },
+    "layout": "picture-right"
+  },
+  "videoLook": {
+    "tint": "#8e7652",
+    "fade": 0.05,
+    "mono": false
+  }
+}

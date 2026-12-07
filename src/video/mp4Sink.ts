@@ -1,6 +1,7 @@
 const FRAME_RATE = 30;
 const KEY_FRAME_SECONDS = 2;
 const MP4_TYPE = 'video/mp4';
+const SOFTWARE = 'prefer-software';
 
 export interface FrameSink {
   readonly add: (seconds: number) => Promise<void>;
@@ -11,7 +12,7 @@ export interface FrameSink {
 export async function canEncodeH264(canvas: HTMLCanvasElement): Promise<boolean> {
   if (typeof VideoEncoder === 'undefined') return false;
   const { canEncodeVideo } = await import('mediabunny');
-  return canEncodeVideo('avc', { width: canvas.width, height: canvas.height });
+  return canEncodeVideo('avc', { width: canvas.width, height: canvas.height, hardwareAcceleration: SOFTWARE });
 }
 
 /** An MP4 (H.264) file fed from `canvas`: each add captures the canvas at that time in seconds. */
@@ -19,7 +20,7 @@ export async function mp4Sink(canvas: HTMLCanvasElement): Promise<FrameSink> {
   const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH } = await import('mediabunny');
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target });
-  const source = new CanvasSource(canvas, { codec: 'avc', bitrate: QUALITY_HIGH, keyFrameInterval: KEY_FRAME_SECONDS });
+  const source = new CanvasSource(canvas, { codec: 'avc', bitrate: QUALITY_HIGH, keyFrameInterval: KEY_FRAME_SECONDS, hardwareAcceleration: SOFTWARE });
   output.addVideoTrack(source, { frameRate: FRAME_RATE });
   await output.start();
   return {

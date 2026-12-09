@@ -1,14 +1,23 @@
 import { render, type FlierDoc, type PosterAssets, type PosterCanvas, type PosterContext } from '@dloizides/poster-render';
 import { DEFAULT_LOOK, type VideoLook, type VideoSource } from './videoLook';
 
-const DARKEN = 0.3;
+const CRISP = 'contrast(1.15) saturate(1.12)';
+const MONO = 'grayscale(1)';
 const BYTE = 255;
 const HEX = 16;
 const EDGE_STOPS: readonly (readonly [number, number])[] = [[0, 0.35], [0.3, 0], [0.62, 0.05], [1, 0.4]];
 
+export interface Picture {
+  readonly image: CanvasImageSource;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface Loop {
   readonly video: HTMLVideoElement;
+  readonly url: string;
   readonly paint: () => void;
+  readonly paintPicture: (picture: Picture) => void;
   onFrame?: () => void;
 }
 
@@ -49,25 +58,30 @@ export function textLayer(doc: FlierDoc, assets: PosterAssets, size: { width: nu
   return layer;
 }
 
-function drawCover(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, mono: boolean): void {
+/** The current frame of `video` as a picture to paint. */
+export const videoPicture = (video: HTMLVideoElement): Picture => ({ image: video, width: video.videoWidth, height: video.videoHeight });
+
+const filterOf = (look: VideoLook): string => [look.mono ? MONO : '', look.crisp ? CRISP : ''].filter(Boolean).join(' ') || 'none';
+
+function drawCover(ctx: CanvasRenderingContext2D, picture: Picture, look: VideoLook): void {
   const { width, height } = ctx.canvas;
-  if (video.videoWidth === 0) return;
-  const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
-  const w = video.videoWidth * scale;
-  const h = video.videoHeight * scale;
+  if (picture.width === 0) return;
+  const scale = Math.max(width / picture.width, height / picture.height);
+  const w = picture.width * scale;
+  const h = picture.height * scale;
   ctx.imageSmoothingQuality = 'high';
-  ctx.filter = mono ? 'grayscale(1)' : 'none';
-  ctx.drawImage(video, (width - w) / 2, (height - h) / 2, w, h);
+  ctx.filter = filterOf(look);
+  ctx.drawImage(picture.image, (width - w) / 2, (height - h) / 2, w, h);
   ctx.filter = 'none';
 }
 
 /** One frame: the video cropped to cover and darkened, the tint at the chosen fade, deeper at the edges, then the text. */
-export function paintFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, layer: HTMLCanvasElement, look: VideoLook): void {
+export function paintFrame(ctx: CanvasRenderingContext2D, picture: Picture, layer: HTMLCanvasElement, look: VideoLook): void {
   const { width, height } = ctx.canvas;
   ctx.fillStyle = look.tint;
   ctx.fillRect(0, 0, width, height);
-  drawCover(ctx, video, look.mono);
-  ctx.fillStyle = withAlpha(DEFAULT_LOOK.tint, DARKEN);
+  drawCover(ctx, picture, look);
+  ctx.fillStyle = withAlpha(DEFAULT_LOOK.tint, look.dim);
   ctx.fillRect(0, 0, width, height);
   const shade = ctx.createLinearGradient(0, 0, 0, height);
   EDGE_STOPS.forEach(([at, extra]) => shade.addColorStop(at, withAlpha(look.tint, look.fade + extra)));
@@ -98,7 +112,8 @@ export function playOn(canvas: HTMLCanvasElement, doc: FlierDoc, assets: PosterA
   if (ctx === null) return;
   const layer = textLayer(doc, assets, canvas);
   const video = videoOf(source.url);
-  const loop: Loop = { video, paint: () => { paintFrame(ctx, video, layer, source.look); loop.onFrame?.(); } };
+  const paintPicture = (picture: Picture): void => paintFrame(ctx, picture, layer, source.look);
+  const loop: Loop = { video, url: source.url, paintPicture, paint: () => { paintPicture(videoPicture(video)); loop.onFrame?.(); } };
   loops.set(canvas, loop);
   const alive = (): boolean => {
     if (canvas.isConnected) return true;

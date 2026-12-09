@@ -1,8 +1,9 @@
 import { FM } from '../i18n/fm';
 import type { ThemedFlier } from '../theme/flierTheme';
-import { DEFAULT_LOOK, FADE_RANGE, TINT_SWATCHES, type VideoLook } from '../video/videoLook';
+import { DEFAULT_LOOK, DIM_RANGE, FADE_RANGE, TINT_SWATCHES, type VideoLook } from '../video/videoLook';
 import { VIDEO_SECONDS } from '../video/videoLength';
 import { VIDEO_FORMATS, videoFormatOf } from '../video/VideoFormat';
+import { VIDEO_QUALITIES, videoQualityOf } from '../video/VideoQuality';
 import { foldToggle } from './collapsible';
 import { el } from './dom';
 import { sizeControl } from './sizeControl';
@@ -26,19 +27,38 @@ function tintRow(look: VideoLook, pick: (tint: string) => void): HTMLElement {
   return el('div', { class: 'video-setting' }, [el('span', { text: FM('video.tint') }), el('div', { class: 'tint-row', role: 'group', 'aria-label': FM('video.tint') }, [...swatches, custom])]);
 }
 
-function fadeRow(look: VideoLook, set: (fade: number) => void): HTMLElement {
-  const range = { min: FADE_RANGE.min, max: FADE_RANGE.max, step: FADE_RANGE.step };
-  const control = sizeControl({ name: FM('video.fade'), scale: look.fade, slider: range, typed: range, step: FADE_RANGE.step, ids: { range: 'video-fade', number: 'video-fade-value' }, commit: (fade) => set(fade) });
-  for (const type of ['input', 'change']) control.addEventListener(type, (e) => e.stopPropagation());
-  return el('div', { class: 'video-setting' }, [el('span', { text: FM('video.fade') }), control]);
+interface Slider {
+  readonly key: 'fade' | 'dim';
+  readonly value: number;
+  readonly range: { readonly min: number; readonly max: number; readonly step: number };
+  readonly set: (value: number) => void;
 }
 
-function monoRow(look: VideoLook, set: (mono: boolean) => void): HTMLElement {
-  const box = el('input', { type: 'checkbox', 'data-testid': 'video-mono' });
-  box.checked = look.mono;
+function sliderRow(slider: Slider): HTMLElement {
+  const name = FM(`video.${slider.key}`);
+  const range = { min: slider.range.min, max: slider.range.max, step: slider.range.step };
+  const ids = { range: `video-${slider.key}`, number: `video-${slider.key}-value` };
+  const control = sizeControl({ name, scale: slider.value, slider: range, typed: range, step: range.step, ids, commit: (value) => slider.set(value) });
+  for (const type of ['input', 'change']) control.addEventListener(type, (e) => e.stopPropagation());
+  return el('div', { class: 'video-setting' }, [el('span', { text: name }), control]);
+}
+
+function checkRow(key: 'mono' | 'crisp', checked: boolean, set: (value: boolean) => void): HTMLElement {
+  const box = el('input', { type: 'checkbox', 'data-testid': `video-${key}` });
+  box.checked = checked;
   box.addEventListener('input', (e) => e.stopPropagation());
   box.addEventListener('change', () => set(box.checked));
-  return el('label', { class: 'check-row' }, [box, el('span', { text: FM('video.mono') })]);
+  return el('label', { class: 'check-row' }, [box, el('span', { text: FM(`video.${key}`) })]);
+}
+
+function lookRows(look: VideoLook, update: (part: Partial<VideoLook>) => void): HTMLElement[] {
+  return [
+    tintRow(look, (tint) => update({ tint })),
+    sliderRow({ key: 'fade', value: look.fade, range: FADE_RANGE, set: (fade) => update({ fade }) }),
+    sliderRow({ key: 'dim', value: look.dim, range: DIM_RANGE, set: (dim) => update({ dim }) }),
+    checkRow('mono', look.mono, (mono) => update({ mono })),
+    checkRow('crisp', look.crisp, (crisp) => update({ crisp })),
+  ];
 }
 
 interface Choice {
@@ -61,18 +81,20 @@ function choiceRow(choice: Choice): HTMLElement {
 function downloadRows(look: VideoLook, update: (part: Partial<VideoLook>) => void): HTMLElement[] {
   const lengths = VIDEO_SECONDS.map((s) => [String(s), FM('video.seconds', String(s))] as const);
   const formats = VIDEO_FORMATS.map((f) => [f, FM(`video.formats.${f}`)] as const);
+  const qualities = VIDEO_QUALITIES.map((q) => [q, FM(`video.qualities.${q}`)] as const);
   return [
     choiceRow({ name: FM('video.length'), testId: 'video-length', options: lengths, value: String(look.seconds), set: (v) => update({ seconds: Number(v) }) }),
     choiceRow({ name: FM('video.format'), testId: 'video-format', options: formats, value: look.format, set: (v) => update({ format: videoFormatOf(v) }) }),
+    choiceRow({ name: FM('video.quality'), testId: 'video-quality', options: qualities, value: look.quality, set: (v) => update({ quality: videoQualityOf(v) }) }),
   ];
 }
 
-/** Adds the Video group (tint, fade, black and white, length, format) to the form when the flier has a video. */
+/** Adds the Video group (look and download settings) to the form when the flier has a video. */
 export function appendVideoGroup(form: HTMLElement, flier: ThemedFlier | undefined, change: (look: VideoLook) => void): void {
   if (flier?.video === undefined) return;
   const look = { ...DEFAULT_LOOK, ...flier.videoLook };
   const update = (part: Partial<VideoLook>): void => change({ ...look, ...part });
-  const body = el('div', { class: 'fold-body video-body' }, [tintRow(look, (tint) => update({ tint })), fadeRow(look, (fade) => update({ fade })), monoRow(look, (mono) => update({ mono })), ...downloadRows(look, update)]);
+  const body = el('div', { class: 'fold-body video-body' }, [...lookRows(look, update), ...downloadRows(look, update)]);
   const toggle = foldToggle(body, { id: 'group-video', title: FM('video.heading'), testId: 'group-toggle-video', className: 'group-toggle' });
   const group = el('div', { class: 'group', role: 'group', 'aria-labelledby': 'form-group-video', 'data-testid': 'form-group-video' }, [el('h3', { id: 'form-group-video' }, [toggle]), body]);
   const formBody = form.querySelector('.fold-body');

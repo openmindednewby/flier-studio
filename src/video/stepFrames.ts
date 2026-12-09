@@ -1,44 +1,49 @@
-import { FRAME_RATE, type FrameSink } from './mp4Sink';
-import type { Loop } from './videoFlier';
+import type { Clip } from './decodeClip';
+import type { FrameSink } from './frameSink';
+import type { Loop, Picture } from './videoFlier';
 
-export const SEEK_TIMEOUT_MS = 5000;
+const EDGE = 1e-6;
 
-/** Clip time of each output frame of a `seconds`-long video at `fps`, wrapping at the clip's `duration`. */
-export function frameTimes(seconds: number, fps: number, duration: number): number[] {
-  const wraps = Number.isFinite(duration) && duration > 0;
-  return Array.from({ length: Math.round(seconds * fps) }, (_, i) => (wraps ? (i / fps) % duration : i / fps));
+export interface ClipFrame extends Picture {
+  readonly timestamp: number;
+  readonly duration: number;
 }
 
-function seekTo(video: HTMLVideoElement, time: number): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
-    const settle = (error?: Error): void => {
-      clearTimeout(timer);
-      video.removeEventListener('seeked', done);
-      video.removeEventListener('error', failed);
-      if (error === undefined) resolve();
-      else reject(error);
-    };
-    const done = (): void => settle();
-    const failed = (): void => settle(new Error('video seek failed'));
-    const timer = setTimeout(() => settle(new Error('video seek timed out')), SEEK_TIMEOUT_MS);
-    video.addEventListener('seeked', done);
-    video.addEventListener('error', failed);
-    video.currentTime = time;
-  });
+/** Every frame of `clip`, looped and re-timed from zero, until `seconds` of video are covered. */
+export async function* looped(clip: Pick<Clip, 'frames'>, seconds: number): AsyncGenerator<ClipFrame> {
+  let offset = 0;
+  for (;;) {
+    let first: number | undefined;
+    let end = offset;
+    for await (const frame of clip.frames()) {
+      first ??= frame.timestamp;
+      const timestamp = offset + frame.timestamp - first;
+      if (timestamp >= seconds - EDGE) return;
+      end = timestamp + frame.duration;
+      yield { ...frame, timestamp, duration: Math.min(frame.duration, seconds - timestamp) };
+    }
+    if (end <= offset) return;
+    offset = end;
+  }
 }
 
-/** Paints and encodes every frame of `seconds` of the loop, seeking frame by frame so no frame is dropped. */
-export async function stepFrames(loop: Loop, seconds: number, sink: Pick<FrameSink, 'add'>, onProgress: (done: number) => void): Promise<void> {
+export interface StepJob {
+  readonly loop: Loop;
+  readonly clip: Pick<Clip, 'frames'>;
+  readonly seconds: number;
+  readonly sink: Pick<FrameSink, 'add'>;
+}
+
+/** Paints and encodes every decoded frame of the clip at its own time, so the file keeps the clip's frame rate. */
+export async function stepFrames({ loop, clip, seconds, sink }: StepJob, onProgress: (done: number) => void): Promise<void> {
   const wasPlaying = !loop.video.paused;
   loop.video.pause();
   loop.onFrame = undefined;
-  const times = frameTimes(seconds, FRAME_RATE, loop.video.duration);
   try {
-    for (const [i, time] of times.entries()) {
-      await seekTo(loop.video, time);
-      loop.paint();
-      await sink.add(i / FRAME_RATE);
-      onProgress((i + 1) / times.length);
+    for await (const frame of looped(clip, seconds)) {
+      loop.paintPicture(frame);
+      await sink.add(frame.timestamp, frame.duration);
+      onProgress(Math.min(1, (frame.timestamp + frame.duration) / seconds));
     }
   } finally {
     if (wasPlaying) void loop.video.play().catch(() => undefined);

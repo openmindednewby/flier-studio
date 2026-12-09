@@ -24,7 +24,7 @@ function videoButton(canvas: HTMLCanvasElement, n: string, look: VideoLook): HTM
     node.disabled = true;
     node.textContent = FM('previews.recording');
     const progress = (done: number): void => { node.textContent = FM('previews.recordingPct', String(Math.min(PERCENT, Math.round(done * PERCENT)))); };
-    void recordVideo(canvas, { seconds: look.seconds, format: look.format }, progress).then(({ blob, ext }) => {
+    void recordVideo(canvas, { seconds: look.seconds, format: look.format, quality: look.quality }, progress).then(({ blob, ext }) => {
       downloadBlob(blob, `flier-${n}-video.${ext}`);
       node.textContent = label;
     }, () => { node.textContent = FM('previews.recordFailed'); }).finally(() => { node.disabled = false; });
